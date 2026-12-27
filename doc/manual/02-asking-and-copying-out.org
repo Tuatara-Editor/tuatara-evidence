@@ -1,0 +1,64 @@
+#+title: Asking, and copying out
+#+language: en
+
+* Asking, and copying out
+
+Find out whether a file is evidence, and take a copy of it to work on.
+
+** Is this evidence?
+
+~M-x describe-evidence~ answers for the entry on the cursor's line in a
+directory list, else for a path written at the cursor, else for the buffer's own
+file. The answer names the evidence directory and the entry of
+=*evidence-directories*= that marks it.
+
+A file outside every evidence directory can be another name (a hard link) of one
+inside. Changing it would change the evidence, so Tuatara refuses to write it,
+and the command says so.
+
+#+table: commands describe-evidence
+
+** Copying files out
+
+~M-x copy-from-evidence~ copies the files marked in a directory list, or the one
+on the line; elsewhere, the file at the cursor or the buffer's own. It asks for
+the directory to copy them to, which may not itself be evidence. The copying
+runs in the background.
+
+The SHA-256 sum of each copy is checked against that of its original.
+
+What it does not do:
+
+- write over a file: when a name is taken already, nothing is copied and the
+  name is told;
+- copy a directory: open it and mark the files in it;
+- follow a link in evidence, as that changes the link's time of access. Copy
+  the file it leads to, by its own path.
+
+#+table: commands copy-from-evidence
+
+** The log
+
+Beside the copies stands =copied-from-evidence-DATE-TIME.log=, which only you
+can read and nobody can change without first changing its permissions. It says
+when the copying was done, by which version of Tuatara and into which directory.
+For each file it gives:
+
+- the path it was copied from;
+- its evidence directory, and the entry that names it;
+- its size;
+- the SHA-256 of the original and of the copy.
+
+When the copying stops part of the way, by your word or by an error, the log
+lists the files copied, then those that were not, and why.
+
+** Try it
+
+1. In a terminal, make a directory of evidence and one for your work:
+   =mkdir -p ~/cases/one/evidence ~/cases/one/work= and
+   =printf 'As it was given.\n' > ~/cases/one/evidence/note.txt=.
+2. Name it in your init file, as chapter 1 shows, and start Tuatara again.
+3. Open =~/cases/one/evidence/note.txt=. The mode line shows =Evidence=.
+4. Press ~M-x~, type =describe-evidence= and press ~RET~.
+5. Press ~M-x~, type =copy-from-evidence=, press ~RET~ and give
+   =~/cases/one/work/=. The copy and its log are there.

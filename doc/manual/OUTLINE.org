@@ -1,0 +1,8 @@
+#+title: evidence manual: chapters
+
+Each chapter covers one part of evidence. The last chapter lists every
+command and setting, generated from the source.
+
+1. What evidence is
+2. Asking, and copying out
+3. Every command and setting

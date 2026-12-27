@@ -1,0 +1,39 @@
+#+title: What evidence is
+#+language: en
+
+* What evidence is
+
+A package for those who examine files that must stay untouched. It shows which
+files are evidence, says why, and copies them out with a log.
+
+** What Tuatara does by itself
+
+The setting =*evidence-directories*= names the directories that hold evidence,
+in your init file:
+
+#+begin_src lisp
+(setf *evidence-directories* '("~/cases/*/evidence/"))
+#+end_src
+
+Tuatara then writes nothing in those directories and opens every file in them
+safely. *That does not depend on this package*: it holds when the package is not
+loaded, or fails to load. How to name directories, and what the protection does
+not cover, is in chapter 12 of Tuatara's manual, "Files you do not trust".
+
+** What the package adds
+
+- The mode line says =Evidence=, just before the buffer's name, for a file in
+  an evidence directory.
+- ~M-x describe-evidence~ says whether a file or directory is evidence, and by
+  which entry of the setting.
+- ~M-x copy-from-evidence~ copies files out, checks each copy, and writes a log.
+
+A file that is not in an evidence directory looks and behaves as it did before.
+
+** Seeing that it works
+
+Open a file in one of your evidence directories. The mode line shows =Evidence=
+and =Safe=. Without the package it shows =Safe= alone, and the file is protected
+just the same.
+
+The word is shown in the face =mode-line-evidence=, which your theme sets.
