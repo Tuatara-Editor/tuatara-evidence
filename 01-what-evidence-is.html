@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src  'self'; img-src 'self' file:; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>What evidence is &ndash; evidence Manual</title>
+<link rel="icon" href="tuatara.png">
+<link rel="stylesheet" href="manual.css">
+<script src="manual.js" defer></script>
+</head>
+<body>
+<div class="site">
+<nav class="toc" id="contents" aria-label="Contents">
+<strong>evidence Manual</strong>
+<small>for Tuatara 0.90.77 and later</small>
+<p class="tools"><a href="all.html">All on one page</a>
+<button type="button" class="theme" hidden>Dark</button></p>
+<input type="search" placeholder="Search the manual" aria-label="Search the manual">
+<ol class="chapters"><li id="nav-index"><a href="index.html">0 Contents</a></li><li id="nav-01-what-evidence-is" class="here"><a class="here" href="01-what-evidence-is.html">1 What evidence is</a><ol><li><a href="01-what-evidence-is.html#what-tuatara-does-by-itself">1.1 What Tuatara does by itself</a></li><li><a href="01-what-evidence-is.html#what-the-package-adds">1.2 What the package adds</a></li><li><a href="01-what-evidence-is.html#seeing-that-it-works">1.3 Seeing that it works</a></li></ol></li><li id="nav-02-asking-and-copying-out"><a href="02-asking-and-copying-out.html">2 Asking, and copying out</a><ol><li><a href="02-asking-and-copying-out.html#is-this-evidence">2.1 Is this evidence?</a></li><li><a href="02-asking-and-copying-out.html#copying-files-out">2.2 Copying files out</a></li><li><a href="02-asking-and-copying-out.html#the-log">2.3 The log</a></li><li><a href="02-asking-and-copying-out.html#try-it">2.4 Try it</a></li></ol></li><li id="nav-03-every-command-and-setting"><a href="03-every-command-and-setting.html">3 Every command and setting</a><ol><li><a href="03-every-command-and-setting.html#every-command">3.1 Every command</a></li></ol></li></ol>
+</nav>
+<main>
+<article>
+<div class="node"><span>Next: <a href="02-asking-and-copying-out.html">Asking, and copying out</a></span><span>Up: <a href="index.html">Contents</a></span></div>
+<h1 id="what-evidence-is">What evidence is</h1>
+<p class="lead">A package for those who examine files that must stay untouched. It shows which
+files are evidence, says why, and copies them out with a log.</p>
+<h2 id="what-tuatara-does-by-itself"><span class="num">1.1</span> What Tuatara does by itself</h2>
+<p>The setting <code>*evidence-directories*</code> names the directories that hold evidence,
+in your init file:</p>
+<pre class="ex"><code class="language-lisp">(setf *evidence-directories* '(&quot;~/cases/*/evidence/&quot;))
+</code></pre>
+<p>Tuatara then writes nothing in those directories and opens every file in them
+safely. <strong>That does not depend on this package</strong>: it holds when the package is not
+loaded, or fails to load. How to name directories, and what the protection does
+not cover, is in chapter 12 of Tuatara's manual, &quot;Files you do not trust&quot;.</p>
+<h2 id="what-the-package-adds"><span class="num">1.2</span> What the package adds</h2>
+<ul>
+<li>The mode line says <code>Evidence</code>, just before the buffer's name, for a file in
+  an evidence directory.</li>
+<li><kbd>M-x describe-evidence</kbd> says whether a file or directory is evidence, and by
+  which entry of the setting.</li>
+<li><kbd>M-x copy-from-evidence</kbd> copies files out, checks each copy, and writes a log.</li>
+</ul>
+<p>A file that is not in an evidence directory looks and behaves as it did before.</p>
+<h2 id="seeing-that-it-works"><span class="num">1.3</span> Seeing that it works</h2>
+<p>Open a file in one of your evidence directories. The mode line shows <code>Evidence</code>
+and <code>Safe</code>. Without the package it shows <code>Safe</code> alone, and the file is protected
+just the same.</p>
+<p>The word is shown in the face <code>mode-line-evidence</code>, which your theme sets.</p>
+<div class="node end"><span>Next: <a href="02-asking-and-copying-out.html">Asking, and copying out</a></span><span>Up: <a href="index.html">Contents</a></span></div>
+</article>
+</main>
+</div>
+</body>
+</html>

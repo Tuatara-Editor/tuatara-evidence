@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src  'self'; img-src 'self' file:; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Every command and setting &ndash; evidence Manual</title>
+<link rel="icon" href="tuatara.png">
+<link rel="stylesheet" href="manual.css">
+<script src="manual.js" defer></script>
+</head>
+<body>
+<div class="site">
+<nav class="toc" id="contents" aria-label="Contents">
+<strong>evidence Manual</strong>
+<small>for Tuatara 0.90.77 and later</small>
+<p class="tools"><a href="all.html">All on one page</a>
+<button type="button" class="theme" hidden>Dark</button></p>
+<input type="search" placeholder="Search the manual" aria-label="Search the manual">
+<ol class="chapters"><li id="nav-index"><a href="index.html">0 Contents</a></li><li id="nav-01-what-evidence-is"><a href="01-what-evidence-is.html">1 What evidence is</a><ol><li><a href="01-what-evidence-is.html#what-tuatara-does-by-itself">1.1 What Tuatara does by itself</a></li><li><a href="01-what-evidence-is.html#what-the-package-adds">1.2 What the package adds</a></li><li><a href="01-what-evidence-is.html#seeing-that-it-works">1.3 Seeing that it works</a></li></ol></li><li id="nav-02-asking-and-copying-out"><a href="02-asking-and-copying-out.html">2 Asking, and copying out</a><ol><li><a href="02-asking-and-copying-out.html#is-this-evidence">2.1 Is this evidence?</a></li><li><a href="02-asking-and-copying-out.html#copying-files-out">2.2 Copying files out</a></li><li><a href="02-asking-and-copying-out.html#the-log">2.3 The log</a></li><li><a href="02-asking-and-copying-out.html#try-it">2.4 Try it</a></li></ol></li><li id="nav-03-every-command-and-setting" class="here"><a class="here" href="03-every-command-and-setting.html">3 Every command and setting</a><ol><li><a href="03-every-command-and-setting.html#every-command">3.1 Every command</a></li></ol></li></ol>
+</nav>
+<main>
+<article>
+<div class="node"><span>Previous: <a href="02-asking-and-copying-out.html">Asking, and copying out</a></span><span>Up: <a href="index.html">Contents</a></span></div>
+<h1 id="every-command-and-setting">Every command and setting</h1>
+<p class="lead">Each command of evidence, to look one up by name.</p>
+<p>The table is made from the program each time this manual is made, so it never
+lists a command that evidence does not have. The first two columns are keys: the
+modal keys, which work only with modal editing on, and the non-modal keys, which
+work with it off too. A command with no key says <kbd>M-x</kbd> and its name in the
+second column, because you can only run it by its name.</p>
+<p>evidence has no setting of its own. The setting that names the directories,
+<code>*evidence-directories*</code>, is Tuatara's, and is in chapters 12 and 22 of its
+manual.</p>
+<h2 id="every-command"><span class="num">3.1</span> Every command</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr><th>Modal</th><th>Non-modal</th><th>Command</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td>none</td><td><kbd>M-x copy-from-evidence</kbd></td><td><code>copy-from-evidence</code></td><td>Copy files out of an evidence directory (<code>*evidence-directories*</code>) to a directory asked for, which may not be in one: in a rimu list the marked files, or the one on the line; elsewhere the file at point or the buffer's file, each of them in an evidence directory.</td></tr>
+<tr><td>none</td><td><kbd>M-x describe-evidence</kbd></td><td><code>describe-evidence</code></td><td>Say whether the file or directory here is evidence, and by which entry of <code>*evidence-directories*</code>: a rimu list's entry on the line, a path written at point, or the buffer's file; a link is evidence when what it leads to is.</td></tr>
+</tbody></table></div>
+<div class="node end"><span>Previous: <a href="02-asking-and-copying-out.html">Asking, and copying out</a></span><span>Up: <a href="index.html">Contents</a></span></div>
+</article>
+</main>
+</div>
+</body>
+</html>
