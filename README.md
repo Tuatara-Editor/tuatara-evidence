@@ -34,17 +34,42 @@ tells how to name them. The package adds:
 
 ## Installing it
 
-1. In Tuatara press `C-x C-f`, type `~/.config/tuatara/init.lisp` and press
+1. Trust the key that signs the package. The package is signed, and Tuatara
+   takes it only when the key is in your keyring. This is done once for all
+   Tuatara-Editor packages. In a terminal, on the machine or in the container
+   where Tuatara runs, fetch the key and look at it:
+
+   ```sh
+   curl -fsS https://github.com/YardQuit.gpg -o ~/yardquit.asc
+   gpg --show-keys ~/yardquit.asc
+   ```
+
+   The fingerprint it shows must be this one, which gpg prints without the
+   spaces:
+
+   ```text
+   9938 B239 826B 8623 8AF8 FCD8 174D 492D DF3F 6B9D
+   ```
+
+   If it is another, stop. If it is this one, import the key:
+
+   ```sh
+   gpg --import ~/yardquit.asc
+   ```
+
+   If Tuatara has already refused the package for want of the key, run
+   `M-x package-update` after the import.
+2. In Tuatara press `C-x C-f`, type `~/.config/tuatara/init.lisp` and press
    `RET`.
-2. Add this line:
+3. Add this line:
 
    ```lisp
    (load-package "evidence" :source "https://github.com/Tuatara-Editor/tuatara-evidence")
    ```
 
-3. Save with `C-x C-s`, quit with `C-x C-c`, and start Tuatara again. Answer `y`
+4. Save with `C-x C-s`, quit with `C-x C-c`, and start Tuatara again. Answer `y`
    when it asks whether to load evidence; it asks once.
-4. Open a file in an evidence directory and press `M-x evidence-describe`.
+5. Open a file in an evidence directory and press `M-x evidence-describe`.
 
 ## On a machine without internet
 
@@ -56,7 +81,9 @@ git clone https://github.com/Tuatara-Editor/tuatara-evidence
 git -C tuatara-evidence verify-commit HEAD
 ```
 
-The second command checks who signed the last commit.
+The second command checks who signed the last commit. It needs the key from the
+installing steps in the keyring of this machine too. Copy `~/yardquit.asc` along
+with the directory, to check it on the other machine the same way.
 
 Copy the directory to the other machine, for instance to
 `~/tuatara-packages/tuatara-evidence`, and name it in the init file:
