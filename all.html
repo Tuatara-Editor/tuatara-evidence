@@ -13,21 +13,21 @@
 <div class="site">
 <nav class="toc" id="contents" aria-label="Contents">
 <strong>evidence Manual</strong>
-<small>for Tuatara 0.90.77 and later</small>
+<small>for Tuatara 0.90.78 and later</small>
 <p class="tools"><a href="index.html">By chapter</a>
 <button type="button" class="theme" hidden>Dark</button></p>
 <input type="search" placeholder="Search the manual" aria-label="Search the manual">
-<ol class="chapters"><li id="nav-index"><a href="index.html">0 Contents</a></li><li id="nav-01-what-evidence-is"><a href="#01-what-evidence-is">1 What evidence is</a><ol><li><a href="#01-what-evidence-is--what-tuatara-does-by-itself">1.1 What Tuatara does by itself</a></li><li><a href="#01-what-evidence-is--what-the-package-adds">1.2 What the package adds</a></li><li><a href="#01-what-evidence-is--seeing-that-it-works">1.3 Seeing that it works</a></li></ol></li><li id="nav-02-asking-and-copying-out"><a href="#02-asking-and-copying-out">2 Asking, and copying out</a><ol><li><a href="#02-asking-and-copying-out--is-this-evidence">2.1 Is this evidence?</a></li><li><a href="#02-asking-and-copying-out--copying-files-out">2.2 Copying files out</a></li><li><a href="#02-asking-and-copying-out--the-log">2.3 The log</a></li><li><a href="#02-asking-and-copying-out--try-it">2.4 Try it</a></li></ol></li><li id="nav-03-every-command-and-setting"><a href="#03-every-command-and-setting">3 Every command and setting</a><ol><li><a href="#03-every-command-and-setting--every-command">3.1 Every command</a></li></ol></li></ol>
+<ol class="chapters"><li id="nav-index"><a href="index.html">0 Contents</a></li><li id="nav-01-what-evidence-is"><a href="#01-what-evidence-is">1 What evidence is</a><ol><li><a href="#01-what-evidence-is--what-tuatara-does-by-itself">1.1 What Tuatara does by itself</a></li><li><a href="#01-what-evidence-is--what-the-package-adds">1.2 What the package adds</a></li><li><a href="#01-what-evidence-is--seeing-that-it-works">1.3 Seeing that it works</a></li></ol></li><li id="nav-02-asking-and-copying-out"><a href="#02-asking-and-copying-out">2 Asking, and copying out</a><ol><li><a href="#02-asking-and-copying-out--is-this-evidence">2.1 Is this evidence?</a></li><li><a href="#02-asking-and-copying-out--copying-files-out">2.2 Copying files out</a></li><li><a href="#02-asking-and-copying-out--the-log">2.3 The log</a></li><li><a href="#02-asking-and-copying-out--try-it">2.4 Try it</a></li></ol></li><li id="nav-03-the-hashes-of-evidence"><a href="#03-the-hashes-of-evidence">3 The hashes of evidence</a><ol><li><a href="#03-the-hashes-of-evidence--making-hash-files">3.1 Making hash files</a><ol><li><a href="#03-the-hashes-of-evidence--a-hash-file-that-cannot-be-used">3.1.1 A hash file that cannot be used</a></li><li><a href="#03-the-hashes-of-evidence--when-nothing-can-be-written-beside-the-evidence">3.1.2 When nothing can be written beside the evidence</a></li><li><a href="#03-the-hashes-of-evidence--names">3.1.3 Names</a></li></ol></li><li><a href="#03-the-hashes-of-evidence--verifying">3.2 Verifying</a></li><li><a href="#03-the-hashes-of-evidence--one-list-of-a-directory">3.3 One list of a directory</a></li><li><a href="#03-the-hashes-of-evidence--verifying-against-a-list">3.4 Verifying against a list</a></li><li><a href="#03-the-hashes-of-evidence--what-it-does-not-do">3.5 What it does not do</a></li><li><a href="#03-the-hashes-of-evidence--try-it">3.6 Try it</a></li></ol></li><li id="nav-04-every-command-and-setting"><a href="#04-every-command-and-setting">4 Every command and setting</a><ol><li><a href="#04-every-command-and-setting--every-command">4.1 Every command</a></li></ol></li></ol>
 </nav>
 <main>
 <article>
 <h1>evidence Manual</h1>
-<p class="lead">for Tuatara 0.90.77 and later, every chapter on one page</p>
+<p class="lead">for Tuatara 0.90.78 and later, every chapter on one page</p>
 <p>This manual is written with modal editing on, first and foremost. Where a command also has a key that works with modal editing off, it is given as well, as the non-modal key.</p>
 <section class="chapter" id="01-what-evidence-is">
 <h1 id="01-what-evidence-is--what-evidence-is">What evidence is</h1>
 <p class="lead">A package for those who examine files that must stay untouched. It shows which
-files are evidence, says why, and copies them out with a log.</p>
+files are evidence, says why, copies them out with a log, and keeps their hashes.</p>
 <h2 id="01-what-evidence-is--what-tuatara-does-by-itself"><span class="num">1.1</span> What Tuatara does by itself</h2>
 <p>The setting <code>*evidence-directories*</code> names the directories that hold evidence,
 in your init file:</p>
@@ -36,14 +36,18 @@ in your init file:</p>
 <p>Tuatara then writes nothing in those directories and opens every file in them
 safely. <strong>That does not depend on this package</strong>: it holds when the package is not
 loaded, or fails to load. How to name directories, and what the protection does
-not cover, is in chapter 12 of Tuatara's manual, &quot;Files you do not trust&quot;.</p>
+not cover, is in the chapter &quot;Files you do not trust&quot; of Tuatara's manual.</p>
 <h2 id="01-what-evidence-is--what-the-package-adds"><span class="num">1.2</span> What the package adds</h2>
 <ul>
 <li>The mode line says <code>Evidence</code>, just before the buffer's name, for a file in
   an evidence directory.</li>
-<li><kbd>M-x describe-evidence</kbd> says whether a file or directory is evidence, and by
+<li><kbd>M-x evidence-describe</kbd> says whether a file or directory is evidence, and by
   which entry of the setting.</li>
-<li><kbd>M-x copy-from-evidence</kbd> copies files out, checks each copy, and writes a log.</li>
+<li><kbd>M-x evidence-copy-out</kbd> copies files out, checks each copy, and writes a log.</li>
+<li><kbd>M-x evidence-make-hashes</kbd> keeps the SHA-256 of each file in a directory
+  beside the evidence, or in one list.</li>
+<li><kbd>M-x evidence-verify-hashes</kbd> checks files against those, or against a list
+  that came with the evidence.</li>
 </ul>
 <p>A file that is not in an evidence directory looks and behaves as it did before.</p>
 <h2 id="01-what-evidence-is--seeing-that-it-works"><span class="num">1.3</span> Seeing that it works</h2>
@@ -56,22 +60,27 @@ just the same.</p>
 <h1 id="02-asking-and-copying-out--asking-and-copying-out">Asking, and copying out</h1>
 <p class="lead">Find out whether a file is evidence, and take a copy of it to work on.</p>
 <h2 id="02-asking-and-copying-out--is-this-evidence"><span class="num">2.1</span> Is this evidence?</h2>
-<p><kbd>M-x describe-evidence</kbd> answers for the entry on the cursor's line in a
+<p><kbd>M-x evidence-describe</kbd> answers for the entry on the cursor's line in a
 directory list, else for a path written at the cursor, else for the buffer's own
 file. The answer names the evidence directory and the entry of
 <code>*evidence-directories*</code> that marks it.</p>
 <p>A file outside every evidence directory can be another name (a hard link) of one
 inside. Changing it would change the evidence, so Tuatara refuses to write it,
 and the command says so.</p>
+<p>With <kbd>C-u</kbd> the command shows every entry of <code>*evidence-directories*</code> with the
+directories on disk it marks, or why it is not in force. Use it after changing
+the setting, to see that each entry marks what you meant. It goes through at
+most 20,000 directories for an entry with <code>**</code> or a name in it, and says when
+there were more.</p>
 <div class="tablewrap"><table>
 <thead>
 <tr><th>Modal</th><th>Non-modal</th><th>Command</th><th>What it does</th></tr>
 </thead>
 <tbody>
-<tr><td>none</td><td><kbd>M-x describe-evidence</kbd></td><td><code>describe-evidence</code></td><td>Say whether the file or directory here is evidence, and by which entry of <code>*evidence-directories*</code>: a rimu list's entry on the line, a path written at point, or the buffer's file; a link is evidence when what it leads to is.</td></tr>
+<tr><td>none</td><td><kbd>M-x evidence-describe</kbd></td><td><code>evidence-describe</code></td><td>Say whether the file or directory here is evidence, and by which entry of <code>*evidence-directories*</code>: a rimu list's entry on the line, a path written at point, or the buffer's file; a link is evidence when what it leads to is.</td></tr>
 </tbody></table></div>
 <h2 id="02-asking-and-copying-out--copying-files-out"><span class="num">2.2</span> Copying files out</h2>
-<p><kbd>M-x copy-from-evidence</kbd> copies the files marked in a directory list, or the one
+<p><kbd>M-x evidence-copy-out</kbd> copies the files marked in a directory list, or the one
 on the line; elsewhere, the file at the cursor or the buffer's own. It asks for
 the directory to copy them to, which may not itself be evidence. The copying
 runs in the background.</p>
@@ -89,7 +98,7 @@ runs in the background.</p>
 <tr><th>Modal</th><th>Non-modal</th><th>Command</th><th>What it does</th></tr>
 </thead>
 <tbody>
-<tr><td>none</td><td><kbd>M-x copy-from-evidence</kbd></td><td><code>copy-from-evidence</code></td><td>Copy files out of an evidence directory (<code>*evidence-directories*</code>) to a directory asked for, which may not be in one: in a rimu list the marked files, or the one on the line; elsewhere the file at point or the buffer's file, each of them in an evidence directory.</td></tr>
+<tr><td>none</td><td><kbd>M-x evidence-copy-out</kbd></td><td><code>evidence-copy-out</code></td><td>Copy files out of an evidence directory (<code>*evidence-directories*</code>) to a directory asked for, which may not be in one: in a rimu list the marked files, or the one on the line; elsewhere the file at point or the buffer's file, each of them in an evidence directory.</td></tr>
 </tbody></table></div>
 <h2 id="02-asking-and-copying-out--the-log"><span class="num">2.3</span> The log</h2>
 <p>Beside the copies stands <code>copied-from-evidence-DATE-TIME.log</code>, which only you
@@ -111,13 +120,167 @@ lists the files copied, then those that were not, and why.</p>
    <code>printf 'As it was given.\n' &gt; ~/cases/one/evidence/note.txt</code>.</li>
 <li>Name it in your init file, as chapter 1 shows, and start Tuatara again.</li>
 <li>Open <code>~/cases/one/evidence/note.txt</code>. The mode line shows <code>Evidence</code>.</li>
-<li>Press <kbd>M-x</kbd>, type <code>describe-evidence</code> and press <kbd>RET</kbd>.</li>
-<li>Press <kbd>M-x</kbd>, type <code>copy-from-evidence</code>, press <kbd>RET</kbd> and give
+<li>Press <kbd>M-x</kbd>, type <code>evidence-describe</code> and press <kbd>RET</kbd>.</li>
+<li>Press <kbd>M-x</kbd>, type <code>evidence-copy-out</code>, press <kbd>RET</kbd> and give
    <code>~/cases/one/work/</code>. The copy and its log are there.</li>
 </ol>
 </section>
-<section class="chapter" id="03-every-command-and-setting">
-<h1 id="03-every-command-and-setting--every-command-and-setting">Every command and setting</h1>
+<section class="chapter" id="03-the-hashes-of-evidence">
+<h1 id="03-the-hashes-of-evidence--the-hashes-of-evidence">The hashes of evidence</h1>
+<p class="lead">Keep the SHA-256 sum of every file you were given, and show later that nothing
+has changed.</p>
+<h2 id="03-the-hashes-of-evidence--making-hash-files"><span class="num">3.1</span> Making hash files</h2>
+<p>With a file of an evidence directory before you, or a directory list of one,
+run <kbd>M-x evidence-make-hashes</kbd>. Each file gets a hash file of its own, in a
+directory beside the evidence and never in it:</p>
+<pre class="ex">case/evidence/phone/a.jpg
+case/evidence-hashes/phone/a.jpg.sha256
+</pre>
+<p>A hash file is one line, the sum and the file's path from the evidence
+directory, as <code>sha256sum</code> writes it. It is read-only from the moment it is
+made. The work runs in the background and says how far it has come; <kbd>M-x
+stop-job</kbd> stops it, and the next run goes on from there.</p>
+<p>Files reach an evidence directory by other programs, so run the command again
+when some were added. Then it:</p>
+<ul>
+<li>makes the hash files that are missing;</li>
+<li>writes over none, and does not read the files that have one;</li>
+<li>names each hash file whose file is gone;</li>
+<li>names each hash file that cannot be used, and leaves it as it is.</li>
+</ul>
+<p>Links are not followed, neither in the evidence nor among the hash files. Links,
+pipes and devices, and files and directories that could not be read are named in
+the result, as is a file that changed while it was summed or was swapped for
+another. Such a file gets no hash file, and a hash file is made in its own place
+or not at all: when its directory is swapped for a link meanwhile, the file is
+told as not summed. A full disk ends the work after 20 files in a row. When
+nothing can be written in one directory, its files are named and the rest are
+made. Other drives mounted below the evidence are gone through, and the result
+says which.</p>
+<h3 id="03-the-hashes-of-evidence--a-hash-file-that-cannot-be-used"><span class="num">3.1.1</span> A hash file that cannot be used</h3>
+<p>It may be empty or cut short after a crash or a full disk, be the hash file of
+another file, or be a link or a directory. It is never written over, as it may
+be a trace of something. Check the file in some other way, for example against a
+list or a copy. Then delete the hash file yourself and run <kbd>M-x
+evidence-make-hashes</kbd> again.</p>
+<p>A directory among the hash files that cannot be read, or that is a link, stands
+under <code>DIRECTORIES OF HASH FILES THAT CANNOT BE READ</code>. Which files had their
+hash files there cannot be told then. Its files are named as not summed, and
+none of them as missing.</p>
+<p>A file called <code>a</code> and a directory beside it called <code>a.sha256</code> want the same
+place among the hash files. Only one of them gets it, and the result names the
+others each time. One list of the directory, below, has them all.</p>
+<h3 id="03-the-hashes-of-evidence--when-nothing-can-be-written-beside-the-evidence"><span class="num">3.1.2</span> When nothing can be written beside the evidence</h3>
+<p>The drive may be read-only, or the directory beside the evidence may be evidence
+itself. The command then asks for a directory to keep the hash files in and
+remembers it for that evidence directory. If you have the hash files somewhere
+already, name that place.</p>
+<h3 id="03-the-hashes-of-evidence--names"><span class="num">3.1.3</span> Names</h3>
+<p>A file name may be as long as the system allows, which leaves no room for
+<code>.sha256</code>. Its hash file then has the beginning of the name, <code>~</code> and 16 digits
+made from the whole name. The line in it has the whole path.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr><th>Modal</th><th>Non-modal</th><th>Command</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td>none</td><td><kbd>M-x evidence-make-hashes</kbd></td><td><code>evidence-make-hashes</code></td><td>Make a hash file for each file of the evidence directory here (<code>*evidence-directories*</code>) that has none: of the entry or the path at point, the buffer's file, or the directory listed.</td></tr>
+</tbody></table></div>
+<h2 id="03-the-hashes-of-evidence--verifying"><span class="num">3.2</span> Verifying</h2>
+<p><kbd>M-x evidence-verify-hashes</kbd> sums files again and compares them with their hash
+files. In a directory list it takes the marked files and directories, or the one
+on the line; elsewhere the file at the cursor or the buffer's own. To verify all
+the evidence, put the cursor on its directory in the list.</p>
+<p>The result opens in a buffer of its own, with the gravest first:</p>
+<dl>
+<dt><code>THE LIST IS NOT WHOLE</code></dt><dd>only for a list Tuatara wrote: its first or its
+  last line is gone, there is more after the last, or it has not as many files
+  as it says.</dd>
+<dt><code>CHANGED</code></dt><dd>the sum is not the one kept; both are shown. When a list gives
+  several sums of the file, it is none of them, and all are shown.</dd>
+<dt><code>MISSING</code></dt><dd>there is a hash file, or a line in the list, and no file. What
+  has its name now, a link or a directory, is said too.</dd>
+<dt><code>THE LIST CONTRADICTS ITSELF</code></dt><dd>only for a list: two sums or two sizes of one
+  file, or a size that is wrong when the sum is right.</dd>
+<dt><code>DIRECTORIES OF HASH FILES THAT CANNOT BE READ</code></dt><dd>see above.</dd>
+<dt>Hash files that cannot be used</dt><dd>see above.</dd>
+<dt><code>NOT SUMMED</code></dt><dd>the file could not be read, or changed meanwhile, so that
+  nothing is known of it.</dd>
+<dt>Without a hash file</dt><dd><kbd>M-x evidence-make-hashes</kbd> makes it.</dd>
+<dt>Among the hash files, and none</dt><dd>something you or a program put there.</dd>
+<dt>Links, and pipes and devices</dt><dd>named, not read.</dd>
+</dl>
+<p>Each file and each hash file is told once, under one of these, or counted as the
+same. The line <code>Result:</code> has the counts, and begins with <code>NOT FINISHED</code> when the
+work was stopped or failed on the way. When files of several evidence
+directories are verified, each is named by its whole path. A heading with very
+many names says how many more there are.</p>
+<p>Files that are the same are only counted. <kbd>C-x C-w</kbd> in the result saves it
+beside the case. A hash file is never changed to agree with its file: a file
+that has changed is something to explain.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr><th>Modal</th><th>Non-modal</th><th>Command</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td>none</td><td><kbd>M-x evidence-verify-hashes</kbd></td><td><code>evidence-verify-hashes</code></td><td>Verify files of evidence against the hash files M-x evidence-make-hashes made: in a rimu list the marked files and directories, or the one on the line; elsewhere the file at point or the buffer's file.</td></tr>
+</tbody></table></div>
+<h2 id="03-the-hashes-of-evidence--one-list-of-a-directory"><span class="num">3.3</span> One list of a directory</h2>
+<p>With <kbd>C-u</kbd>, <kbd>M-x evidence-make-hashes</kbd> writes one list instead. It asks for the
+directory to list, which need not be evidence, and for a directory outside it to
+write in, which cannot be one that holds hash files. The list is a new file,
+<code>NAME-hashes-DATE-TIME.sha256</code>, read-only:</p>
+<pre class="ex"># size: 48213
+9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08  phone/a.jpg
+</pre>
+<p>The lines that begin with <code>#</code> are comments to <code>sha256sum</code>. They carry the sizes,
+what could not be summed, and at the end how many files there are. By the first
+line or the last Tuatara knows the list as its own, and says so when the other
+is gone or the count does not fit. A list that has lost both is read as any
+other list. Anyone can check the list without Tuatara:</p>
+<pre class="ex"><code class="language-sh">cd ~/cases/one/evidence &amp;&amp; sha256sum -c ~/cases/one/work/evidence-hashes-20261227-141500.sha256
+</code></pre>
+<h2 id="03-the-hashes-of-evidence--verifying-against-a-list"><span class="num">3.4</span> Verifying against a list</h2>
+<p>With <kbd>C-u</kbd>, <kbd>M-x evidence-verify-hashes</kbd> asks for a list and for the directory
+its paths begin in. The list may be one of yours, or one that came with the
+evidence: SHA-256, SHA-1 or MD5, as <code>sha256sum</code>, <code>sha1sum</code> and <code>md5sum</code> write
+them, with <code>--tag</code> or without, with the line ends of Windows too.</p>
+<p>The result also names the files that are not in the list, and the lines that
+give no sum.</p>
+<p><strong>SHA-1 and MD5 do not protect against a deliberate change.</strong> Someone can make
+another file with the same sum. They show only that a file was not damaged by
+chance, and the result says so when a list has them.</p>
+<p>A list is text from someone else. Its paths are compared with the files found in
+the directory, and nothing is opened because a list names it. A path that leads
+out of the directory, by <code>..</code> or from the root, is named and not looked at. When
+there is a link in the place of a file or directory, a list of yours says that
+the file is missing, as Tuatara sums no link. By a list from others it is not
+summed: they may have summed what the link leads to. A list too large for the
+memory there is, or with a line longer than 64 KB, is refused.</p>
+<h2 id="03-the-hashes-of-evidence--what-it-does-not-do"><span class="num">3.5</span> What it does not do</h2>
+<ul>
+<li>It does not say who made a hash file or a list. Whoever can write in
+  <code>evidence-hashes/</code> can make new ones. Keep a copy, or the sum of a list,
+  somewhere else.</li>
+<li>It does not lock the evidence. Another program can change a file after it was
+  summed.</li>
+<li>The time of access of a file of another account may change when it is read,
+  unless the drive is mounted read-only. Links keep theirs: none is read.</li>
+</ul>
+<h2 id="03-the-hashes-of-evidence--try-it"><span class="num">3.6</span> Try it</h2>
+<ol>
+<li>Make the evidence of chapter 2's &quot;Try it&quot;, and open
+   <code>~/cases/one/evidence/note.txt</code>.</li>
+<li>Press <kbd>M-x</kbd>, type <code>evidence-make-hashes</code> and press <kbd>RET</kbd>.
+   <code>~/cases/one/evidence-hashes/note.txt.sha256</code> is there.</li>
+<li>In a terminal, change the file as another program might:
+   <code>echo more &gt;&gt; ~/cases/one/evidence/note.txt</code>.</li>
+<li>In Tuatara press <kbd>M-x</kbd>, type <code>evidence-verify-hashes</code> and press <kbd>RET</kbd>. The
+   result says <code>CHANGED</code>, with both sums.</li>
+</ol>
+</section>
+<section class="chapter" id="04-every-command-and-setting">
+<h1 id="04-every-command-and-setting--every-command-and-setting">Every command and setting</h1>
 <p class="lead">Each command of evidence, to look one up by name.</p>
 <p>The table is made from the program each time this manual is made, so it never
 lists a command that evidence does not have. The first two columns are keys: the
@@ -127,14 +290,16 @@ second column, because you can only run it by its name.</p>
 <p>evidence has no setting of its own. The setting that names the directories,
 <code>*evidence-directories*</code>, is Tuatara's, and is in chapters 12 and 22 of its
 manual.</p>
-<h2 id="03-every-command-and-setting--every-command"><span class="num">3.1</span> Every command</h2>
+<h2 id="04-every-command-and-setting--every-command"><span class="num">4.1</span> Every command</h2>
 <div class="tablewrap"><table>
 <thead>
 <tr><th>Modal</th><th>Non-modal</th><th>Command</th><th>What it does</th></tr>
 </thead>
 <tbody>
-<tr><td>none</td><td><kbd>M-x copy-from-evidence</kbd></td><td><code>copy-from-evidence</code></td><td>Copy files out of an evidence directory (<code>*evidence-directories*</code>) to a directory asked for, which may not be in one: in a rimu list the marked files, or the one on the line; elsewhere the file at point or the buffer's file, each of them in an evidence directory.</td></tr>
-<tr><td>none</td><td><kbd>M-x describe-evidence</kbd></td><td><code>describe-evidence</code></td><td>Say whether the file or directory here is evidence, and by which entry of <code>*evidence-directories*</code>: a rimu list's entry on the line, a path written at point, or the buffer's file; a link is evidence when what it leads to is.</td></tr>
+<tr><td>none</td><td><kbd>M-x evidence-copy-out</kbd></td><td><code>evidence-copy-out</code></td><td>Copy files out of an evidence directory (<code>*evidence-directories*</code>) to a directory asked for, which may not be in one: in a rimu list the marked files, or the one on the line; elsewhere the file at point or the buffer's file, each of them in an evidence directory.</td></tr>
+<tr><td>none</td><td><kbd>M-x evidence-describe</kbd></td><td><code>evidence-describe</code></td><td>Say whether the file or directory here is evidence, and by which entry of <code>*evidence-directories*</code>: a rimu list's entry on the line, a path written at point, or the buffer's file; a link is evidence when what it leads to is.</td></tr>
+<tr><td>none</td><td><kbd>M-x evidence-make-hashes</kbd></td><td><code>evidence-make-hashes</code></td><td>Make a hash file for each file of the evidence directory here (<code>*evidence-directories*</code>) that has none: of the entry or the path at point, the buffer's file, or the directory listed.</td></tr>
+<tr><td>none</td><td><kbd>M-x evidence-verify-hashes</kbd></td><td><code>evidence-verify-hashes</code></td><td>Verify files of evidence against the hash files M-x evidence-make-hashes made: in a rimu list the marked files and directories, or the one on the line; elsewhere the file at point or the buffer's file.</td></tr>
 </tbody></table></div>
 </section>
 </article>

@@ -13,34 +13,39 @@
 <div class="site">
 <nav class="toc" id="contents" aria-label="Contents">
 <strong>evidence Manual</strong>
-<small>for Tuatara 0.90.77 and later</small>
+<small>for Tuatara 0.90.78 and later</small>
 <p class="tools"><a href="all.html">All on one page</a>
 <button type="button" class="theme" hidden>Dark</button></p>
 <input type="search" placeholder="Search the manual" aria-label="Search the manual">
-<ol class="chapters"><li id="nav-index"><a href="index.html">0 Contents</a></li><li id="nav-01-what-evidence-is"><a href="01-what-evidence-is.html">1 What evidence is</a><ol><li><a href="01-what-evidence-is.html#what-tuatara-does-by-itself">1.1 What Tuatara does by itself</a></li><li><a href="01-what-evidence-is.html#what-the-package-adds">1.2 What the package adds</a></li><li><a href="01-what-evidence-is.html#seeing-that-it-works">1.3 Seeing that it works</a></li></ol></li><li id="nav-02-asking-and-copying-out" class="here"><a class="here" href="02-asking-and-copying-out.html">2 Asking, and copying out</a><ol><li><a href="02-asking-and-copying-out.html#is-this-evidence">2.1 Is this evidence?</a></li><li><a href="02-asking-and-copying-out.html#copying-files-out">2.2 Copying files out</a></li><li><a href="02-asking-and-copying-out.html#the-log">2.3 The log</a></li><li><a href="02-asking-and-copying-out.html#try-it">2.4 Try it</a></li></ol></li><li id="nav-03-every-command-and-setting"><a href="03-every-command-and-setting.html">3 Every command and setting</a><ol><li><a href="03-every-command-and-setting.html#every-command">3.1 Every command</a></li></ol></li></ol>
+<ol class="chapters"><li id="nav-index"><a href="index.html">0 Contents</a></li><li id="nav-01-what-evidence-is"><a href="01-what-evidence-is.html">1 What evidence is</a><ol><li><a href="01-what-evidence-is.html#what-tuatara-does-by-itself">1.1 What Tuatara does by itself</a></li><li><a href="01-what-evidence-is.html#what-the-package-adds">1.2 What the package adds</a></li><li><a href="01-what-evidence-is.html#seeing-that-it-works">1.3 Seeing that it works</a></li></ol></li><li id="nav-02-asking-and-copying-out" class="here"><a class="here" href="02-asking-and-copying-out.html">2 Asking, and copying out</a><ol><li><a href="02-asking-and-copying-out.html#is-this-evidence">2.1 Is this evidence?</a></li><li><a href="02-asking-and-copying-out.html#copying-files-out">2.2 Copying files out</a></li><li><a href="02-asking-and-copying-out.html#the-log">2.3 The log</a></li><li><a href="02-asking-and-copying-out.html#try-it">2.4 Try it</a></li></ol></li><li id="nav-03-the-hashes-of-evidence"><a href="03-the-hashes-of-evidence.html">3 The hashes of evidence</a><ol><li><a href="03-the-hashes-of-evidence.html#making-hash-files">3.1 Making hash files</a><ol><li><a href="03-the-hashes-of-evidence.html#a-hash-file-that-cannot-be-used">3.1.1 A hash file that cannot be used</a></li><li><a href="03-the-hashes-of-evidence.html#when-nothing-can-be-written-beside-the-evidence">3.1.2 When nothing can be written beside the evidence</a></li><li><a href="03-the-hashes-of-evidence.html#names">3.1.3 Names</a></li></ol></li><li><a href="03-the-hashes-of-evidence.html#verifying">3.2 Verifying</a></li><li><a href="03-the-hashes-of-evidence.html#one-list-of-a-directory">3.3 One list of a directory</a></li><li><a href="03-the-hashes-of-evidence.html#verifying-against-a-list">3.4 Verifying against a list</a></li><li><a href="03-the-hashes-of-evidence.html#what-it-does-not-do">3.5 What it does not do</a></li><li><a href="03-the-hashes-of-evidence.html#try-it">3.6 Try it</a></li></ol></li><li id="nav-04-every-command-and-setting"><a href="04-every-command-and-setting.html">4 Every command and setting</a><ol><li><a href="04-every-command-and-setting.html#every-command">4.1 Every command</a></li></ol></li></ol>
 </nav>
 <main>
 <article>
-<div class="node"><span>Previous: <a href="01-what-evidence-is.html">What evidence is</a></span><span>Next: <a href="03-every-command-and-setting.html">Every command and setting</a></span><span>Up: <a href="index.html">Contents</a></span></div>
+<div class="node"><span>Previous: <a href="01-what-evidence-is.html">What evidence is</a></span><span>Next: <a href="03-the-hashes-of-evidence.html">The hashes of evidence</a></span><span>Up: <a href="index.html">Contents</a></span></div>
 <h1 id="asking-and-copying-out">Asking, and copying out</h1>
 <p class="lead">Find out whether a file is evidence, and take a copy of it to work on.</p>
 <h2 id="is-this-evidence"><span class="num">2.1</span> Is this evidence?</h2>
-<p><kbd>M-x describe-evidence</kbd> answers for the entry on the cursor's line in a
+<p><kbd>M-x evidence-describe</kbd> answers for the entry on the cursor's line in a
 directory list, else for a path written at the cursor, else for the buffer's own
 file. The answer names the evidence directory and the entry of
 <code>*evidence-directories*</code> that marks it.</p>
 <p>A file outside every evidence directory can be another name (a hard link) of one
 inside. Changing it would change the evidence, so Tuatara refuses to write it,
 and the command says so.</p>
+<p>With <kbd>C-u</kbd> the command shows every entry of <code>*evidence-directories*</code> with the
+directories on disk it marks, or why it is not in force. Use it after changing
+the setting, to see that each entry marks what you meant. It goes through at
+most 20,000 directories for an entry with <code>**</code> or a name in it, and says when
+there were more.</p>
 <div class="tablewrap"><table>
 <thead>
 <tr><th>Modal</th><th>Non-modal</th><th>Command</th><th>What it does</th></tr>
 </thead>
 <tbody>
-<tr><td>none</td><td><kbd>M-x describe-evidence</kbd></td><td><code>describe-evidence</code></td><td>Say whether the file or directory here is evidence, and by which entry of <code>*evidence-directories*</code>: a rimu list's entry on the line, a path written at point, or the buffer's file; a link is evidence when what it leads to is.</td></tr>
+<tr><td>none</td><td><kbd>M-x evidence-describe</kbd></td><td><code>evidence-describe</code></td><td>Say whether the file or directory here is evidence, and by which entry of <code>*evidence-directories*</code>: a rimu list's entry on the line, a path written at point, or the buffer's file; a link is evidence when what it leads to is.</td></tr>
 </tbody></table></div>
 <h2 id="copying-files-out"><span class="num">2.2</span> Copying files out</h2>
-<p><kbd>M-x copy-from-evidence</kbd> copies the files marked in a directory list, or the one
+<p><kbd>M-x evidence-copy-out</kbd> copies the files marked in a directory list, or the one
 on the line; elsewhere, the file at the cursor or the buffer's own. It asks for
 the directory to copy them to, which may not itself be evidence. The copying
 runs in the background.</p>
@@ -58,7 +63,7 @@ runs in the background.</p>
 <tr><th>Modal</th><th>Non-modal</th><th>Command</th><th>What it does</th></tr>
 </thead>
 <tbody>
-<tr><td>none</td><td><kbd>M-x copy-from-evidence</kbd></td><td><code>copy-from-evidence</code></td><td>Copy files out of an evidence directory (<code>*evidence-directories*</code>) to a directory asked for, which may not be in one: in a rimu list the marked files, or the one on the line; elsewhere the file at point or the buffer's file, each of them in an evidence directory.</td></tr>
+<tr><td>none</td><td><kbd>M-x evidence-copy-out</kbd></td><td><code>evidence-copy-out</code></td><td>Copy files out of an evidence directory (<code>*evidence-directories*</code>) to a directory asked for, which may not be in one: in a rimu list the marked files, or the one on the line; elsewhere the file at point or the buffer's file, each of them in an evidence directory.</td></tr>
 </tbody></table></div>
 <h2 id="the-log"><span class="num">2.3</span> The log</h2>
 <p>Beside the copies stands <code>copied-from-evidence-DATE-TIME.log</code>, which only you
@@ -80,11 +85,11 @@ lists the files copied, then those that were not, and why.</p>
    <code>printf 'As it was given.\n' &gt; ~/cases/one/evidence/note.txt</code>.</li>
 <li>Name it in your init file, as chapter 1 shows, and start Tuatara again.</li>
 <li>Open <code>~/cases/one/evidence/note.txt</code>. The mode line shows <code>Evidence</code>.</li>
-<li>Press <kbd>M-x</kbd>, type <code>describe-evidence</code> and press <kbd>RET</kbd>.</li>
-<li>Press <kbd>M-x</kbd>, type <code>copy-from-evidence</code>, press <kbd>RET</kbd> and give
+<li>Press <kbd>M-x</kbd>, type <code>evidence-describe</code> and press <kbd>RET</kbd>.</li>
+<li>Press <kbd>M-x</kbd>, type <code>evidence-copy-out</code>, press <kbd>RET</kbd> and give
    <code>~/cases/one/work/</code>. The copy and its log are there.</li>
 </ol>
-<div class="node end"><span>Previous: <a href="01-what-evidence-is.html">What evidence is</a></span><span>Next: <a href="03-every-command-and-setting.html">Every command and setting</a></span><span>Up: <a href="index.html">Contents</a></span></div>
+<div class="node end"><span>Previous: <a href="01-what-evidence-is.html">What evidence is</a></span><span>Next: <a href="03-the-hashes-of-evidence.html">The hashes of evidence</a></span><span>Up: <a href="index.html">Contents</a></span></div>
 </article>
 </main>
 </div>
