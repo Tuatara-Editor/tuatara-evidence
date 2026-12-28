@@ -7,7 +7,7 @@ Find out whether a file is evidence, and take a copy of it to work on.
 
 ** Is this evidence?
 
-~M-x describe-evidence~ answers for the entry on the cursor's line in a
+~M-x evidence-describe~ answers for the entry on the cursor's line in a
 directory list, else for a path written at the cursor, else for the buffer's own
 file. The answer names the evidence directory and the entry of
 =*evidence-directories*= that marks it.
@@ -16,11 +16,17 @@ A file outside every evidence directory can be another name (a hard link) of one
 inside. Changing it would change the evidence, so Tuatara refuses to write it,
 and the command says so.
 
-#+table: commands describe-evidence
+With ~C-u~ the command shows every entry of =*evidence-directories*= with the
+directories on disk it marks, or why it is not in force. Use it after changing
+the setting, to see that each entry marks what you meant. It goes through at
+most 20,000 directories for an entry with =**= or a name in it, and says when
+there were more.
+
+#+table: commands evidence-describe
 
 ** Copying files out
 
-~M-x copy-from-evidence~ copies the files marked in a directory list, or the one
+~M-x evidence-copy-out~ copies the files marked in a directory list, or the one
 on the line; elsewhere, the file at the cursor or the buffer's own. It asks for
 the directory to copy them to, which may not itself be evidence. The copying
 runs in the background.
@@ -35,7 +41,7 @@ What it does not do:
 - follow a link in evidence, as that changes the link's time of access. Copy
   the file it leads to, by its own path.
 
-#+table: commands copy-from-evidence
+#+table: commands evidence-copy-out
 
 ** The log
 
@@ -59,6 +65,6 @@ lists the files copied, then those that were not, and why.
    =printf 'As it was given.\n' > ~/cases/one/evidence/note.txt=.
 2. Name it in your init file, as chapter 1 shows, and start Tuatara again.
 3. Open =~/cases/one/evidence/note.txt=. The mode line shows =Evidence=.
-4. Press ~M-x~, type =describe-evidence= and press ~RET~.
-5. Press ~M-x~, type =copy-from-evidence=, press ~RET~ and give
+4. Press ~M-x~, type =evidence-describe= and press ~RET~.
+5. Press ~M-x~, type =evidence-copy-out=, press ~RET~ and give
    =~/cases/one/work/=. The copy and its log are there.

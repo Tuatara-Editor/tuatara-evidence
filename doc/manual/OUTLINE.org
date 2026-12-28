@@ -5,4 +5,5 @@ command and setting, generated from the source.
 
 1. What evidence is
 2. Asking, and copying out
-3. Every command and setting
+3. The hashes of evidence
+4. Every command and setting

@@ -4,7 +4,7 @@
 * What evidence is
 
 A package for those who examine files that must stay untouched. It shows which
-files are evidence, says why, and copies them out with a log.
+files are evidence, says why, copies them out with a log, and keeps their hashes.
 
 ** What Tuatara does by itself
 
@@ -18,15 +18,19 @@ in your init file:
 Tuatara then writes nothing in those directories and opens every file in them
 safely. *That does not depend on this package*: it holds when the package is not
 loaded, or fails to load. How to name directories, and what the protection does
-not cover, is in chapter 12 of Tuatara's manual, "Files you do not trust".
+not cover, is in the chapter "Files you do not trust" of Tuatara's manual.
 
 ** What the package adds
 
 - The mode line says =Evidence=, just before the buffer's name, for a file in
   an evidence directory.
-- ~M-x describe-evidence~ says whether a file or directory is evidence, and by
+- ~M-x evidence-describe~ says whether a file or directory is evidence, and by
   which entry of the setting.
-- ~M-x copy-from-evidence~ copies files out, checks each copy, and writes a log.
+- ~M-x evidence-copy-out~ copies files out, checks each copy, and writes a log.
+- ~M-x evidence-make-hashes~ keeps the SHA-256 of each file in a directory
+  beside the evidence, or in one list.
+- ~M-x evidence-verify-hashes~ checks files against those, or against a list
+  that came with the evidence.
 
 A file that is not in an evidence directory looks and behaves as it did before.
 

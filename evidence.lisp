@@ -1,6 +1,6 @@
-;;;; evidence.lisp --- Files of evidence shown as such, asked about, and copied out checked and logged.
+;;;; evidence.lisp --- Files of evidence shown as such, asked about, copied out, and their hashes kept.
 ;;;; Copyright (C) 2026 Michael A Jones.  GPL-3.0-or-later; see LICENSE.
-;;;; Needs: Tuatara 0.90.77
+;;;; Needs: Tuatara 0.90.78
 ;;;;
 ;;;; A package, not part of the editor: loaded by a load-package line in the
 ;;;; init file, as README.md shows.
@@ -10,12 +10,14 @@
 ;;;; what helps in working with them.
 ;;;;
 ;;;; The mode line says Evidence, before the buffer's name, for a file in one.
-;;;; M-x describe-evidence says whether a file is evidence and by which entry;
-;;;; M-x copy-from-evidence copies files out, each checked, with a log.
+;;;; M-x evidence-describe says whether a file is evidence and by which entry;
+;;;; M-x evidence-copy-out copies files out, each checked, with a log.
+;;;; M-x evidence-make-hashes keeps the SHA-256 of each file beside the evidence,
+;;;; and M-x evidence-verify-hashes checks files against that, or against a list.
 
 (defpackage #:evidence
   (:use #:cl #:tuatara)
-  (:documentation "Files of evidence shown as such, asked about, and copied out checked and logged."))
+  (:documentation "Files of evidence shown as such, asked about, copied out, and their hashes kept."))
 
 (in-package #:evidence)
 
@@ -29,15 +31,102 @@
 
 ;;; Asking
 
-(define-command describe-evidence (:cursors :once)
+(defparameter *looked-through-most* 20000
+  "The most directories looked through for those one entry of *EVIDENCE-DIRECTORIES*
+marks.")
+
+(defun entry-directories (entry)
+  "The directories on disk that ENTRY, one of EVIDENCE-ENTRIES, marks, native names
+ending in /, and as a second value whether all were looked for. For a pattern,
+at most *LOOKED-THROUGH-MOST* directories are looked through, no link followed,
+no drive of another machine entered, nor a directory it marks. Looks at the
+disk, so it is called in the background."
+  (let ((marks (getf entry :marks)) (found '()) (whole t))
+    (dolist (top (getf entry :places))
+      (if (eq :path (getf entry :kind))
+          (when (and (not (eq :far (funcall marks top))) (eq :directory (path-kind top :follow nil)))
+            (push top found))
+          (unless (walk-directory
+                   top
+                   (lambda (directory relative listed)
+                     (let ((place (and listed (concatenate 'string directory (first listed) "/"))))
+                       (cond ((null listed)
+                              (when (and (string= relative "") (eq :marked (funcall marks directory)))
+                                (push directory found))
+                              t)
+                             ((not (eq :directory (second listed))) nil)
+                             ((member directory found :test #'string=) nil)
+                             (t (case (funcall marks place)
+                                  (:far nil)
+                                  (:marked (push place found) nil)
+                                  (t t))))))
+                   :list (lambda (directory)
+                           (values (directory-entries directory :stamps t :links nil :keep-times t)))
+                   :no-pseudo t :limit *looked-through-most* :cancel (current-job-cancel))
+            (job-check-stop)
+            (setf whole nil))))
+    (values (sort (remove-duplicates found :test #'string=) #'string<) whole)))
+
+(defun entry-words (entry)
+  "What ENTRY, one of EVIDENCE-ENTRIES, marks on disk, or why it is not in force, in
+words."
+  (case (getf entry :kind)
+    (:unread (format nil "cannot be read, every file evidence until it is mended: ~a" (getf entry :why)))
+    (:remote "on another machine, looked for as a file there is opened or written")
+    (t (handler-case
+           (multiple-value-bind (found whole) (entry-directories entry)
+             (format nil "~a~:[ (not all looked through)~;~]~@[; ~a~]~@[; ~a~]~@[; ~a~]~{~%    ~a~}"
+                     (cond (found (format nil "~:d director~:@p" (length found)))
+                           ((getf entry :why))
+                           (t "matches nothing"))
+                     whole
+                     ;; the links in evidence its way goes by, which are not read
+                     (and found (getf entry :why))
+                     (and (eq :pattern (getf entry :kind))
+                          (format nil "a link it matches counts once it has been met~:[~;, and no file of several ~
+                                       names is written, as it may match anywhere; give it :within~]"
+                                  (getf entry :anywhere)))
+                     (and (getf entry :waiting)
+                          (format nil "it leads through the drive of ~a, which has not been looked at"
+                                  (abbreviated-path (getf entry :waiting))))
+                     (mapcar (lambda (path) (escape-controls (abbreviated-path path))) found)))
+         ;; an expression given up on is that entry's trouble alone
+         (error (condition) (format nil "what it marks cannot be told: ~a" (failure-words condition :said t)))))))
+
+(defun entries-text ()
+  "Every entry of *EVIDENCE-DIRECTORIES* with the directories it marks on disk
+\(ENTRY-WORDS), as help shows it. Called in the background."
+  (handler-case (evidence-entries)
+    ((or file-system-error refusal) (condition)
+      (format nil "The evidence directories could not be looked for, and nothing is written until they can: ~a~%"
+              (failure-words condition :said t)))
+    (:no-error (entries)
+      (let ((*print-pretty* nil))
+        (format nil "Evidence directories: ~:[none (off)~;~:*~:d entr~:@p (*evidence-directories*)~]~%~:{~%~a~%  ~a~%~}"
+                (and entries (length entries))
+                (loop for entry in entries
+                      collect (list (escape-controls (prin1-to-string (getf entry :entry))) (entry-words entry))))))))
+
+(defun describe-entries ()
+  "Show in help every entry of *EVIDENCE-DIRECTORIES* and the directories it marks,
+looked for in the background."
+  (take-in-soon (work-later (current-buffer) "looking for the evidence directories" #'entries-text
+                            (lambda (text) (show-help (escape-key-marks text))))
+                1/2 "Looking for the evidence directories"))
+
+(define-command evidence-describe (:cursors :once)
   "Say whether the file or directory here is evidence, and by which entry of
 *EVIDENCE-DIRECTORIES*: a rimu list's entry on the line, a path written at
 point, or the buffer's file; a link is evidence when what it leads to is.
 When nothing may be written there for another reason, as for a file another name
 of which is in evidence, that is said. Evidence opens safely, and nothing is
-written where it is."
+written where it is.
+With \\[universal-argument], show instead every entry of *EVIDENCE-DIRECTORIES*
+with the directories on disk it marks, or why it is not in force, looked for in
+the background."
   (let ((path (shown-file (current-buffer) :at-point t)))
-    (cond ((null path) (message "Nothing here names a file or directory"))
+    (cond ((prefix-argument) (describe-entries))
+          ((null path) (message "Nothing here names a file or directory"))
           ((null tuatara-user:*evidence-directories*)
            (message "No: *evidence-directories* names no directory (off)"))
           (t (multiple-value-bind (directory entry why) (evidence-place path)
@@ -91,10 +180,11 @@ when that is taken; its path."
                          path)
                        :mode #o400))
 
-(defun link-words (link)
-  "Why LINK, a link in evidence, is not followed, in words."
-  (format nil "~a is a link in evidence, and to follow it changes its time of access: copy what it leads to, by its ~
-               own path" (abbreviated-path link)))
+(defun link-words (path)
+  "Why nothing is copied by PATH, in words, when it is or goes by a link that is, or may
+be, evidence; else NIL."
+  (multiple-value-bind (link reason) (link-in-evidence path)
+    (and link (format nil "~a is ~a: copy what it leads to, by its own path" (abbreviated-path link) reason))))
 
 (defun copy-files (pairs directory cancel logged)
   "Copy each of PAIRS, (FROM . TO), checked (COPY-FILE-CHECKED), on the thread
@@ -108,8 +198,8 @@ and LOGGED is called with its path."
          (handler-bind ((error (lambda (condition) (setf why (princ-to-string condition)))))
            (loop for (from . to) in pairs
                  until (car cancel)
-                 do (let ((evidence nil) (entry nil) (link (link-in-evidence from)))
-                      (when link (refuse "~a" (link-words link)))
+                 do (let ((evidence nil) (entry nil) (link (link-words from)))
+                      (when link (refuse "~a" link))
                       (multiple-value-bind (copy original)
                           (copy-file-checked from to :cancel cancel
                                                      :check (lambda (real)
@@ -178,8 +268,8 @@ link in evidence, no file, or in no evidence directory. All are told by one look
 at the disk."
   (with-places-looked-at-once ()
     (dolist (path paths)
-      (let ((link (link-in-evidence path)))
-        (cond (link (return (format nil "Nothing copied: ~a" (link-words link))))
+      (let ((link (link-words path)))
+        (cond (link (return (format nil "Nothing copied: ~a" link)))
               ((not (evidence-place path))
                (return (format nil "~a is in no evidence directory (*evidence-directories*): nothing copied"
                                (abbreviated-path path))))
@@ -202,7 +292,7 @@ at the disk."
                             :name "tuatara copying out of evidence")
           (message "Copying ~:d file~:p out of evidence to ~a..." (length pairs) (abbreviated-path directory))))))
 
-(define-command copy-from-evidence (:cursors :once)
+(define-command evidence-copy-out (:cursors :once)
   "Copy files out of an evidence directory (*EVIDENCE-DIRECTORIES*) to a directory
 asked for, which may not be in one: in a rimu list the marked files, or the
 one on the line; elsewhere the file at point or the buffer's file, each of
@@ -225,5 +315,8 @@ are. Copied in the background."
                       (message "~a is no directory: nothing copied" (abbreviated-path directory)))
                      (refusal (message "Nothing copied into ~a: ~a" (abbreviated-path directory) refusal))
                      (t (start-copying paths directory))))))))
+
+(dolist (file '("lines" "hashes"))
+  (load-package-file (format nil "~a.lisp" file)))
 
 (pushnew 'evidence-sign *mode-line-name-functions*)

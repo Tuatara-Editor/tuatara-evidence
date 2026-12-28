@@ -3,26 +3,33 @@
 Read the manual:
 [tuatara-editor.github.io/tuatara-evidence](https://tuatara-editor.github.io/tuatara-evidence/).
 
-Files of evidence in Tuatara: shown as such, asked about, and copied out with a
-log. One of the Tuatara project's packages, not part of the editor.
+Files of evidence in Tuatara: shown as such, asked about, copied out with a log,
+and their hashes kept and verified. One of the Tuatara project's packages, not part of the editor.
 
 Tuatara by itself writes nothing in the directories the setting
 `*evidence-directories*` names and opens the files in them safely, whether this
-package is loaded or not. The manual's chapter 12 tells how to name them. The
-package adds:
+package is loaded or not. The chapter "Files you do not trust" of its manual
+tells how to name them. The package adds:
 
 - The mode line says `Evidence`, just before the buffer's name, for a file in
   an evidence directory.
-- `M-x describe-evidence` says whether the file or directory here is evidence,
-  and by which entry.
-- `M-x copy-from-evidence` copies files out to a directory you name, checks the
+- `M-x evidence-describe` says whether the file or directory here is evidence,
+  and by which entry. With `C-u` it shows the directories each entry marks.
+- `M-x evidence-copy-out` copies files out to a directory you name, checks the
   SHA-256 of each copy against its original, and writes a log beside them, which
   names those not copied too. A link in evidence is not followed, as that
   changes its time of access.
+- `M-x evidence-make-hashes` keeps the SHA-256 of each file in a hash file of its
+  own, in `evidence-hashes/` beside `evidence/`. Run again, it adds those of new
+  files and writes over none. With `C-u` it writes one list of a directory.
+  `sha256sum -c` checks both.
+- `M-x evidence-verify-hashes` says which files are the same, changed or missing.
+  With `C-u` it verifies a directory against a list, also one of SHA-1 or MD5
+  sums that came with the evidence.
 
 ## What it needs
 
-- Tuatara 0.90.77 or later.
+- Tuatara 0.90.78 or later.
 - Nothing else.
 
 ## Installing it
@@ -37,7 +44,7 @@ package adds:
 
 3. Save with `C-x C-s`, quit with `C-x C-c`, and start Tuatara again. Answer `y`
    when it asks whether to load evidence; it asks once.
-4. Open a file in an evidence directory and press `M-x describe-evidence`.
+4. Open a file in an evidence directory and press `M-x evidence-describe`.
 
 ## On a machine without internet
 
@@ -59,7 +66,7 @@ Copy the directory to the other machine, for instance to
 ```
 
 Carrying over the compiled files as well, so the other machine skips the
-compiling, is in Tuatara's manual, chapter 19, "On a machine without
+compiling, is in Tuatara's manual, chapter "Packages", "On a machine without
 internet".
 
 ## Licence
