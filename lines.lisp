@@ -130,7 +130,8 @@ the line in the hash file tells whole."
 
 (defun read-hash-file (path stamp)
   "What the hash file at PATH, met with STAMP, says: the path of its file from the
-evidence directory, and its SHA-256; or NIL and why it says nothing, in words."
+evidence directory, and its SHA-256. Else NIL and why it says nothing, in words, and
+as a third value true when it could not be read."
   (handler-case
       (let* ((text (octets-string (file-octets path :limit 32768 :follow nil :same-as stamp)))
              (end (position #\Newline text)))
@@ -141,7 +142,7 @@ evidence directory, and its SHA-256; or NIL and why it says nothing, in words."
                 (if (and (eq digest :sha256) relative (= end (1- (length text))))
                     (values relative sum)
                     (values nil "it is not one line of a SHA-256 and a name"))))))
-    (file-system-error (condition) (values nil (failure-words condition :said t)))))
+    (file-system-error (condition) (values nil (failure-words condition :said t) t))))
 
 ;;; Lists
 
@@ -220,18 +221,33 @@ way, with all the sums or sizes it gives; NIL when it does not."
        (let ((end (position-if-not #'digit-char-p line :start (length word))))
          (whole-number line :start (length word) :end (or end (length line)) :most-digits 18 :digits-only t))))
 
-(defun read-sum-list (path directory stray)
-  "The list at PATH as a SUM-LIST, its files told by their paths from DIRECTORY.
-STRAY is called with :OUT and the name of each file that leads out of there
-\(PATH-BELOW), :LONG and each name no file can have (*LONGEST-NAME*), and :ODD and
-each line that gives no sum. A list is known as one Tuatara wrote by its first line
+(defun map-octet-lines (function octets path)
+  "Call FUNCTION with each line of OCTETS, the content of the file at PATH: its number
+from 1, the line without its newline, and true when one follows it. A line longer
+than *LONGEST-LINE* is an error."
+  (loop with length = (length octets)
+        for number from 1
+        for start = 0 then (1+ end)
+        while (< start length)
+        for end = (or (position 10 octets :start start) length)
+        do (when (> (- end start) *longest-line*)
+             (error 'file-system-error :operation "read" :path path
+                                       :reason (format nil "a line of it is longer than ~:d octets" *longest-line*)))
+           (funcall function number (octets-string octets :start start :end end :base t) (< end length))))
+
+(defun read-sum-list (octets path directory stray)
+  "The list whose content is OCTETS, the file at PATH, as a SUM-LIST, its files told by
+their paths from DIRECTORY. STRAY is called with :OUT and the name of each file that
+leads out of there (PATH-BELOW), :LONG and each name no file can have
+\(*LONGEST-NAME*), and :ODD and each line that gives no sum, each with the number of
+its line. A list is known as one Tuatara wrote by its first line
 or its last, and is whole with both, the count in the last being that of its sums.
 Refused when it takes more memory than there is room for. Called in the
 background. Complexity: O(the list's size), in memory too."
   (let ((list (make-sum-list)) (room (heap-budget)) (size nil) (first t) (headed nil) (ended nil) (after nil)
         (twice '()))
-    (map-file-lines
-     (lambda (line whole)
+    (map-octet-lines
+     (lambda (number line whole)
        (job-check-stop)
        (when (shiftf first nil)
          (setf line (string-left-trim (list (code-char #xFEFF)) line)
@@ -246,9 +262,9 @@ background. Complexity: O(the list's size), in memory too."
                     (when name
                       (incf (sum-list-count list))
                       (pushnew digest (sum-list-digests list)))
-                    (cond ((null name) (funcall stray :odd line))
-                          ((null relative) (funcall stray :out name))
-                          ((> (string-octet-length relative) *longest-name*) (funcall stray :long name))
+                    (cond ((null name) (funcall stray :odd line number))
+                          ((null relative) (funcall stray :out name number))
+                          ((> (string-octet-length relative) *longest-name*) (funcall stray :long name number))
                           (t (let ((listed (or (gethash relative (sum-list-files list))
                                                (setf (gethash relative (sum-list-files list)) (make-listed-file)))))
                                (when (add-sum listed digest sum size) (push listed twice)))
@@ -256,7 +272,7 @@ background. Complexity: O(the list's size), in memory too."
                              (decf room (+ 320 (* (if (typep line 'base-string) 1 4) (length line))))))))
                 (setf size nil)
                 (when (minusp room) (refuse "~a is too long a list for the memory there is" path)))))
-     path :longest *longest-line* :base t)
+     octets path)
     (when (or headed ended)
       (setf (sum-list-own list) t)
       (dolist (listed twice) (setf (listed-twice listed) t))

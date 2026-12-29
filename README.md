@@ -26,11 +26,15 @@ tells how to name them. The package adds:
 - `M-x evidence-verify-hashes` says which files are the same, changed or missing.
   With `C-u` it verifies a directory against a list, also one of SHA-1 or MD5
   sums that came with the evidence.
+- Each run of the two ends in a report of every file, with the sum read before
+  and the one made now, one report for each evidence directory. It is filed,
+  read-only, in `evidence-reports/` beside `evidence/`, and can be signed with
+  your GnuPG key (`*evidence-sign-reports*`).
 
 ## What it needs
 
-- Tuatara 0.90.78 or later.
-- Nothing else.
+- Tuatara, the version the `Needs:` line of `evidence.lisp` names, or later.
+- To sign reports, GnuPG and a key of yours.
 
 ## Installing it
 

@@ -11,9 +11,9 @@ modal keys, which work only with modal editing on, and the non-modal keys, which
 work with it off too. A command with no key says ~M-x~ and its name in the
 second column, because you can only run it by its name.
 
-evidence has no setting of its own. The setting that names the directories,
-=*evidence-directories*=, is Tuatara's, and is in chapters 12 and 22 of its
-manual.
+evidence has one setting of its own, =*evidence-sign-reports*=, told of in
+chapter 3. The setting that names the directories, =*evidence-directories*=, is
+Tuatara's, and is in chapters 12 and 22 of its manual.
 
 ** Every command
 

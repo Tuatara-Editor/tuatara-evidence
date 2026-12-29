@@ -1,6 +1,6 @@
 ;;;; evidence.lisp --- Files of evidence shown as such, asked about, copied out, and their hashes kept.
 ;;;; Copyright (C) 2026 Michael A Jones.  GPL-3.0-or-later; see LICENSE.
-;;;; Needs: Tuatara 0.90.78
+;;;; Needs: Tuatara 0.90.80
 ;;;;
 ;;;; A package, not part of the editor: loaded by a load-package line in the
 ;;;; init file, as README.md shows.
@@ -316,7 +316,7 @@ are. Copied in the background."
                      (refusal (message "Nothing copied into ~a: ~a" (abbreviated-path directory) refusal))
                      (t (start-copying paths directory))))))))
 
-(dolist (file '("lines" "hashes"))
+(dolist (file '("lines" "looks" "ways" "walk" "hashes"))
   (load-package-file (format nil "~a.lisp" file)))
 
 (pushnew 'evidence-sign *mode-line-name-functions*)
