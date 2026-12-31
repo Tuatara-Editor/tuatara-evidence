@@ -13,7 +13,7 @@
 <div class="site">
 <nav class="toc" id="contents" aria-label="Contents">
 <strong>evidence Manual</strong>
-<small>for Tuatara 0.90.80 and later</small>
+<small>for Tuatara 0.90.82 and later</small>
 <p class="tools"><a href="index.html">By chapter</a>
 <button type="button" class="theme" hidden>Dark</button></p>
 <input type="search" placeholder="Search the manual" aria-label="Search the manual">
@@ -22,7 +22,7 @@
 <main>
 <article>
 <h1>evidence Manual</h1>
-<p class="lead">for Tuatara 0.90.80 and later, every chapter on one page</p>
+<p class="lead">for Tuatara 0.90.82 and later, every chapter on one page</p>
 <p>This manual is written with modal editing on, first and foremost. Where a command also has a key that works with modal editing off, it is given as well, as the non-modal key.</p>
 <section class="chapter" id="01-what-evidence-is">
 <h1 id="01-what-evidence-is--what-evidence-is">What evidence is</h1>
@@ -84,14 +84,27 @@ there were more.</p>
 on the line; elsewhere, the file at the cursor or the buffer's own. It asks for
 the directory to copy them to, which may not itself be evidence. The copying
 runs in the background.</p>
-<p>The SHA-256 sum of each copy is checked against that of its original.</p>
+<p>The SHA-256 sum of each copy is checked against that of its original. A copy has
+its name only once that is done.</p>
+<p>What came with the evidence is no safer to open in a copy. So a copy stays
+untrusted: it opens safely wherever you move it, as a file from your downloads
+does. Tuatara marks it with the extended attribute <code>user.xdg.origin.url</code>, which
+says where the original is, and remembers it in a list of its own where the
+drive keeps no such marks. The mark is beside the contents, so the size, the sum
+and the time are the original's. To trust a copy you have examined, open it and
+use <kbd>M-x end-safe-visit</kbd>, or take the mark away. The chapter &quot;Files you do not
+trust&quot; of Tuatara's manual says how.</p>
 <p>What it does not do:</p>
 <ul>
 <li>write over a file: when a name is taken already, nothing is copied and the
   name is told;</li>
 <li>copy a directory: open it and mark the files in it;</li>
 <li>follow a link in evidence, as that changes the link's time of access. Copy
-  the file it leads to, by its own path.</li>
+  the file it leads to, by its own path;</li>
+<li>read a file that belongs to another account, where that would change the file's
+  time of access. Mount the drive read-only, or with the option <code>noatime</code>, and
+  it is copied;</li>
+<li>copy a file that is on another machine (<code>/ssh:HOST:/path</code>), or copy to one.</li>
 </ul>
 <div class="tablewrap"><table>
 <thead>
@@ -111,8 +124,15 @@ For each file it gives:</p>
 <li>its size;</li>
 <li>the SHA-256 of the original and of the copy.</li>
 </ul>
+<p>The log is written once the copies are on the disk, not only in the memory that
+waits to be written. So a copy the log names is whole after a power cut too. One
+with no log may not be. Some drives cannot promise this, among them those
+mounted through <code>sshfs</code> or <code>ntfs-3g</code>: there Tuatara asks for it, and cannot tell
+whether it was done.</p>
+<p>Each copy is looked at once more before the log is written. One that was
+deleted or changed meanwhile is listed among those not copied, with why.</p>
 <p>When the copying stops part of the way, by your word or by an error, the log
-lists the files copied, then those that were not, and why.</p>
+lists the files copied, then those that were not, each with why.</p>
 <h2 id="02-asking-and-copying-out--try-it"><span class="num">2.4</span> Try it</h2>
 <ol>
 <li>In a terminal, make a directory of evidence and one for your work:
@@ -123,6 +143,8 @@ lists the files copied, then those that were not, and why.</p>
 <li>Press <kbd>M-x</kbd>, type <code>evidence-describe</code> and press <kbd>RET</kbd>.</li>
 <li>Press <kbd>M-x</kbd>, type <code>evidence-copy-out</code>, press <kbd>RET</kbd> and give
    <code>~/cases/one/work/</code>. The copy and its log are there.</li>
+<li>Open <code>~/cases/one/work/note.txt</code>. The mode line shows <code>Safe</code>. Open the log:
+   it does not.</li>
 </ol>
 </section>
 <section class="chapter" id="03-the-hashes-of-evidence">
