@@ -1,6 +1,6 @@
 ;;;; evidence.lisp --- Files of evidence shown as such, asked about, copied out, and their hashes kept.
 ;;;; Copyright (C) 2026 Michael A Jones.  GPL-3.0-or-later; see LICENSE.
-;;;; Needs: Tuatara 0.90.80
+;;;; Needs: Tuatara 0.90.82
 ;;;;
 ;;;; A package, not part of the editor: loaded by a load-package line in the
 ;;;; init file, as README.md shows.
@@ -150,10 +150,11 @@ the background."
   (directory nil :documentation "The evidence directory it was in.")
   (entry nil :documentation "The entry of *EVIDENCE-DIRECTORIES* that names that."))
 
-(defun log-text (copies directory time &optional left why)
+(defun log-text (copies directory time &optional left)
   "The log written beside COPIES, each a COPIED, taken into DIRECTORY at TIME (a
-universal time): what each was, where from, its size and both sums; then LEFT, the
-paths of those not copied, and WHY, in words, when there are any. Names are
+universal time): what each was, where from, its size and both sums; then LEFT,
+those not copied or not vouched for, each (PATH . WHY), WHY in words said once for
+those one after another that have the same. Names are
 written as a list shows them (ESCAPE-CONTROLS), so that each line of the log is
 one line whatever a name in evidence holds."
   (let ((*print-pretty* nil))
@@ -167,18 +168,22 @@ one line whatever a name in evidence holds."
                 (escape-controls (copied-directory copied)) (escape-controls (prin1-to-string (copied-entry copied)))
                 (copied-size copied) (copied-original copied) (copied-copy copied)))
       (when left
-        (format s "~%NOT copied: ~d of ~d~%Why: ~a~%~{  ~a~%~}" (length left) (+ (length left) (length copies))
-                (escape-controls why) (mapcar #'escape-controls left))))))
+        (format s "~%NOT copied: ~d of ~d~%" (length left) (+ (length left) (length copies)))
+        (loop for before = nil then why
+              for (path . why) in left
+              do (format s "~@[Why: ~a~%~]  ~a~%" (and (not (equal why before)) (escape-controls why))
+                         (escape-controls path)))))))
 
-(defun write-log (copies directory time &optional left why)
-  "Write the log of COPIES, and of those LEFT and WHY (LOG-TEXT), in DIRECTORY, a new file read-only from the
-start, copied-from-evidence-DATE-TIME.log, with (2) and so on before its ending
-when that is taken; its path."
-  (call-with-free-file directory (format nil "copied-from-evidence-~a.log" (format-time "%Y%m%d-%H%M%S" time))
-                       (lambda (fd path)
-                         (write-octets fd (string-octets (log-text copies directory time left why)) :path path)
-                         path)
-                       :mode #o400))
+(defun write-log (copies directory time &optional left)
+  "Write the log of COPIES, and of those LEFT (LOG-TEXT), in DIRECTORY, a
+new file read-only from the start, copied-from-evidence-DATE-TIME.log, with (2)
+and so on before its ending when that is taken. It has that name once it is whole
+and on the disk. Returns its path."
+  (nth-value 1 (call-with-free-file
+                directory (format nil "copied-from-evidence-~a.log" (format-time "%Y%m%d-%H%M%S" time))
+                (lambda (fd path)
+                  (write-octets fd (string-octets (log-text copies directory time left)) :path path))
+                :mode #o400 :whole t)))
 
 (defun link-words (path)
   "Why nothing is copied by PATH, in words, when it is or goes by a link that is, or may
@@ -187,34 +192,38 @@ be, evidence; else NIL."
     (and link (format nil "~a is ~a: copy what it leads to, by its own path" (abbreviated-path link) reason))))
 
 (defun copy-files (pairs directory cancel logged)
-  "Copy each of PAIRS, (FROM . TO), checked (COPY-FILE-CHECKED), on the thread
-calling it. Each is told evidence by where the file opened really is: one that is
-not by then stops the copying. It stops between files when CANCEL's car turns
-true, and at a link in evidence. Then, or when it stops or fails, the log of
-those copied, and of those not, is written beside them in DIRECTORY (WRITE-LOG)
-and LOGGED is called with its path."
-  (let ((copies '()) (time (get-universal-time)) (why "the copying was stopped"))
+  "Copy each of PAIRS, (FROM . TO), checked and kept untrusted as the evidence is
+\(COPY-FILES-UNTRUSTED), on the thread calling it. Each is told evidence by where
+the file opened really is: one that is not by then stops the copying. It stops
+between files when CANCEL's car turns true, and at a link in evidence. Once the
+copies are on the disk, those made before a stop or an error too, the log of
+them, and of those not copied or gone or changed since, each with why, is written
+beside them in DIRECTORY (WRITE-LOG) and LOGGED is called with its path."
+  (let ((copies '()) (time (get-universal-time)) (stopped nil) (reasons (make-hash-table :test 'equal)))
     (unwind-protect
-         (handler-bind ((error (lambda (condition) (setf why (princ-to-string condition)))))
-           (loop for (from . to) in pairs
-                 until (car cancel)
-                 do (let ((evidence nil) (entry nil) (link (link-words from)))
-                      (when link (refuse "~a" link))
-                      (multiple-value-bind (copy original)
-                          (copy-file-checked from to :cancel cancel
-                                                     :check (lambda (real)
-                                                              (setf (values evidence entry)
-                                                                    (and real (evidence-place real :follow nil)))
-                                                              (unless evidence
-                                                                (refuse "~a leads to no evidence directory now ~
-                                                                         (*evidence-directories*): nothing copied"
-                                                                        (abbreviated-path from)))))
-                        (when copy
-                          (push (make-copied from to (stamp-size (path-stamp to)) original copy evidence entry)
-                                copies))))))
+         ;; the first error is what ended the copying; one after it tells of copies left out, which have their reasons
+         (handler-bind ((error (lambda (condition) (unless stopped (setf stopped (princ-to-string condition))))))
+           (copy-files-untrusted
+            pairs
+            (lambda (from to size sum place)
+              (destructuring-bind (evidence entry) place
+                (push (make-copied from to size sum sum evidence entry) copies)))
+            :cancel cancel
+            :left-out (lambda (from to why)
+                        (declare (ignore to))
+                        (setf (gethash from reasons) why))
+            :check (lambda (from real)
+                     (multiple-value-bind (evidence entry) (and real (evidence-place real :follow nil))
+                       (unless evidence
+                         (refuse "~a leads to no evidence directory now (*evidence-directories*): nothing copied"
+                                 (abbreviated-path from)))
+                       (list evidence entry)))))
       (when copies
-        (funcall logged (write-log (reverse copies) directory time (mapcar #'car (nthcdr (length copies) pairs))
-                                   why))))))
+        (dolist (copied copies) (setf (gethash (copied-from copied) reasons) :copied))
+        (funcall logged (write-log (reverse copies) directory time
+                                   (loop for (from . nil) in pairs
+                                         for why = (gethash from reasons (or stopped "the copying was stopped"))
+                                         unless (eq why :copied) collect (cons from why))))))))
 
 (define-record (evidence-copy (:include job) (:constructor make-evidence-copy (pairs directory)) (:copier nil))
   "Files being copied out of evidence, a job."
@@ -263,19 +272,24 @@ file name. Complexity: a look at the disk and at a table for each pair."
                          (names-shown (nreverse twice) :most 5 :separator :words))))))
 
 (defun sources-refusal (paths)
-  "Why the files at PATHS are not copied out of evidence, in words, or NIL: one is a
-link in evidence, no file, or in no evidence directory. All are told by one look
-at the disk."
-  (with-places-looked-at-once ()
-    (dolist (path paths)
-      (let ((link (link-words path)))
-        (cond (link (return (format nil "Nothing copied: ~a" link)))
-              ((not (evidence-place path))
-               (return (format nil "~a is in no evidence directory (*evidence-directories*): nothing copied"
-                               (abbreviated-path path))))
-              ((not (eq :regular (path-kind path)))
-               (return (format nil "~a is not a file: only files are copied out (mark the files in a directory)"
-                               (abbreviated-path path)))))))))
+  "Why the files at PATHS are not copied out of evidence, in words, or NIL: one is on
+another machine, for which nothing is looked for on the disk here, a link in
+evidence, no file, or in no evidence directory. All are told by one look at the
+disk."
+  (let ((remote (find-if #'remote-name-p paths)))
+    (if remote
+        (format nil "Nothing copied: ~a is on another machine, and only files on this one are copied out"
+                (escape-controls remote))
+        (with-places-looked-at-once ()
+          (dolist (path paths)
+            (let ((link (link-words path)))
+              (cond (link (return (format nil "Nothing copied: ~a" link)))
+                    ((not (evidence-place path))
+                     (return (format nil "~a is in no evidence directory (*evidence-directories*): nothing copied"
+                                     (abbreviated-path path))))
+                    ((not (eq :regular (path-kind path)))
+                     (return (format nil "~a is not a file: only files are copied out (mark the files in a directory)"
+                                     (abbreviated-path path)))))))))))
 
 (defun start-copying (paths directory)
   "Copy the files at PATHS into DIRECTORY in the background, or say why not."
@@ -299,8 +313,11 @@ one on the line; elsewhere the file at point or the buffer's file, each of
 them in an evidence directory. Each copy's SHA-256 is checked against its
 original's, and a log beside the copies, copied-from-evidence-DATE-TIME.log,
 says of each what it was, where from, its size and both sums, and when.
-Nothing there is written over, and directories are not copied: their files
-are. Copied in the background."
+A file of another account is refused when reading it would change its access
+time. A copy is untrusted as its original is, and opens safely; the log is an
+ordinary file. Nothing there is written over, and directories are not copied:
+their files are. Files on another machine (/ssh:HOST:/path) are not copied
+out, and none is copied to one. Copied in the background."
   (let* ((paths (chosen-files (current-buffer))) (refusal (sources-refusal paths)))
     (cond ((null paths) (message "Nothing here to copy out of evidence"))
           (refusal (message "~a" refusal))
@@ -309,8 +326,11 @@ are. Copied in the background."
                                                                  :the nil
                                                                  :name-of #'native-file-name)
                                                   :writing t))
-                    (refusal (and directory (writing-refusal directory))))
+                    (refusal (and directory (not (remote-name-p directory)) (writing-refusal directory))))
                (cond ((null directory) (message "Nowhere given: nothing copied"))
+                     ((remote-name-p directory)
+                      (message "~a is on another machine: files are copied out to this one alone"
+                               (escape-controls directory)))
                      ((not (eq :directory (path-kind directory)))
                       (message "~a is no directory: nothing copied" (abbreviated-path directory)))
                      (refusal (message "Nothing copied into ~a: ~a" (abbreviated-path directory) refusal))

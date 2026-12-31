@@ -17,8 +17,9 @@ tells how to name them. The package adds:
   and by which entry. With `C-u` it shows the directories each entry marks.
 - `M-x evidence-copy-out` copies files out to a directory you name, checks the
   SHA-256 of each copy against its original, and writes a log beside them, which
-  names those not copied too. A link in evidence is not followed, as that
-  changes its time of access.
+  names those not copied too. The copies are untrusted as the evidence is and
+  open safely; the log is an ordinary file. A link in evidence is not followed,
+  as that changes its time of access.
 - `M-x evidence-make-hashes` keeps the SHA-256 of each file in a hash file of its
   own, in `evidence-hashes/` beside `evidence/`. Run again, it adds those of new
   files and writes over none. With `C-u` it writes one list of a directory.

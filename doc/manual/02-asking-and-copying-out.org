@@ -31,7 +31,17 @@ on the line; elsewhere, the file at the cursor or the buffer's own. It asks for
 the directory to copy them to, which may not itself be evidence. The copying
 runs in the background.
 
-The SHA-256 sum of each copy is checked against that of its original.
+The SHA-256 sum of each copy is checked against that of its original. A copy has
+its name only once that is done.
+
+What came with the evidence is no safer to open in a copy. So a copy stays
+untrusted: it opens safely wherever you move it, as a file from your downloads
+does. Tuatara marks it with the extended attribute =user.xdg.origin.url=, which
+says where the original is, and remembers it in a list of its own where the
+drive keeps no such marks. The mark is beside the contents, so the size, the sum
+and the time are the original's. To trust a copy you have examined, open it and
+use ~M-x end-safe-visit~, or take the mark away. The chapter "Files you do not
+trust" of Tuatara's manual says how.
 
 What it does not do:
 
@@ -39,7 +49,11 @@ What it does not do:
   name is told;
 - copy a directory: open it and mark the files in it;
 - follow a link in evidence, as that changes the link's time of access. Copy
-  the file it leads to, by its own path.
+  the file it leads to, by its own path;
+- read a file that belongs to another account, where that would change the file's
+  time of access. Mount the drive read-only, or with the option =noatime=, and
+  it is copied;
+- copy a file that is on another machine (=/ssh:HOST:/path=), or copy to one.
 
 #+table: commands evidence-copy-out
 
@@ -55,8 +69,17 @@ For each file it gives:
 - its size;
 - the SHA-256 of the original and of the copy.
 
+The log is written once the copies are on the disk, not only in the memory that
+waits to be written. So a copy the log names is whole after a power cut too. One
+with no log may not be. Some drives cannot promise this, among them those
+mounted through =sshfs= or =ntfs-3g=: there Tuatara asks for it, and cannot tell
+whether it was done.
+
+Each copy is looked at once more before the log is written. One that was
+deleted or changed meanwhile is listed among those not copied, with why.
+
 When the copying stops part of the way, by your word or by an error, the log
-lists the files copied, then those that were not, and why.
+lists the files copied, then those that were not, each with why.
 
 ** Try it
 
@@ -68,3 +91,5 @@ lists the files copied, then those that were not, and why.
 4. Press ~M-x~, type =evidence-describe= and press ~RET~.
 5. Press ~M-x~, type =evidence-copy-out=, press ~RET~ and give
    =~/cases/one/work/=. The copy and its log are there.
+6. Open =~/cases/one/work/note.txt=. The mode line shows =Safe=. Open the log:
+   it does not.

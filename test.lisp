@@ -77,12 +77,192 @@
         (false (probe-file (place "cases/1/evidence/sub/b.pdf")))
         (kill-buffers-visiting (place ""))))))
 
+(define-test (evidence copies-stay-untrusted)
+  ;; each copy is untrusted from the moment it has its name, by a mark, or by the list on the disk where the drive keeps
+  ;; none, that written once for all; the log is an ordinary file, and the evidence is as it was. Stopped after the
+  ;; first, or failing at the second, nothing else is there or in the list
+  (dolist (marks '(t nil))
+    (dolist (ending '(:whole :stopped :failed))
+      (with-fresh-state
+        (with-invented-places (place '() "ev/a" "ev/b" "ev/c" "out/")
+          (sb-posix:chmod (place "ev/a") #o444)
+          (tuatara.io:set-path-xattr (place "ev/c") "user.xdg.origin.url" "https://example.org/c")
+          (setf tuatara-user:*evidence-directories* (list (place "ev/")))
+          (let* ((names '("a" "b" "c")) (cancel (list nil)) (logged nil) (made 0) (writes 0)
+                 (stamps (lambda () (loop for name in names
+                                          collect (tuatara.io:path-stamp (place (concatenate 'string "ev/" name))))))
+                 (before (funcall stamps)))
+            (labels ((said-p (path place)
+                       (or (tuatara.io:path-xattr-p path "user.xdg.origin.url")
+                           (member (tuatara.defaults::place-kept-from-outside place) (kept-from-outside-on-disk)
+                                   :test #'string=)))
+                     (copy-them ()
+                       (evidence::copy-files (loop for name in names
+                                                   collect (cons (place (concatenate 'string "ev/" name))
+                                                                 (place (concatenate 'string "out/" name))))
+                                             (place "out/") cancel (lambda (log) (setf logged log)))))
+              (sb-int:encapsulate 'tuatara.io::rename-checked 'looking-first
+                                  (lambda (function from to &rest arguments)
+                                    ;; the log has a hidden name first too
+                                    (when (and (search "/out/" to) (not (search ".log" to)))
+                                      (incf made)
+                                      (true (said-p from to) "~a, marks ~a" to marks)
+                                      (when (eq ending :stopped) (setf (car cancel) t)))
+                                    (apply function from to arguments)))
+              (sb-int:encapsulate 'tuatara.defaults::write-state-file 'counting
+                                  (lambda (function list &rest arguments)
+                                    ;; what is taken out after a stop is a write more
+                                    (when (and (eq list tuatara.defaults::*from-outside*) (< made (length names)))
+                                      (incf writes))
+                                    (apply function list arguments)))
+              (when (eq ending :failed) (sb-posix:chmod (place "ev/b") #o000))
+              (unwind-protect
+                   (flet ((run () (if (eq ending :failed) (fail (copy-them)) (copy-them))))
+                     (if marks (run) (with-no-marks (run))))
+                (sb-int:unencapsulate 'tuatara.defaults::write-state-file 'counting)
+                (sb-int:unencapsulate 'tuatara.io::rename-checked 'looking-first)
+                (when (eq ending :failed) (sb-posix:chmod (place "ev/b") #o644)))
+              (let ((there (if (eq ending :whole) names '("a"))))
+                (is = (length there) made)
+                (is equal (sort (cons (tuatara.io:native-file-name logged) (copy-list there)) #'string<)
+                    (directory-names (place "out/")))
+                (dolist (name there)
+                  (let ((copy (place (concatenate 'string "out/" name))))
+                    (is string= "as found" (file-text copy))
+                    (true (tuatara:untrusted-path-p copy) "~a, marks ~a" name marks)))
+                (when marks
+                  (is = #o444 (logand #o777 (tuatara.io:stamp-mode (tuatara.io:path-stamp (place "out/a"))))))
+                (tuatara.defaults::finish-state-list tuatara.defaults::*from-outside*)
+                (is = (if marks 0 (length (remove "c" there :test #'string=))) (length (kept-from-outside-on-disk))))
+              (when (eq ending :whole) (is = (if marks 0 1) writes))
+              (false (tuatara:untrusted-path-p logged))
+              (unless (eq ending :failed)
+                (true (every #'tuatara.io:same-state-p before (funcall stamps)))))))))))
+
+(define-test (evidence log-written-once-the-copies-are-on-the-disk)
+  ;; the copies are put on the disk, then the log is written, on the disk itself before it has its name; copies that
+  ;; cannot be put there are not logged as checked, and why is said
+  (with-invented-places (place '() "ev/a" "ev/b" "out/" "bad/")
+    (setf tuatara-user:*evidence-directories* (list (place "ev/")))
+    (let ((done '()) (logged nil) (here sb-thread:*current-thread*))
+      (flet ((copy (into)
+               (evidence::copy-files (loop for name in '("a" "b")
+                                           collect (cons (place (concatenate 'string "ev/" name))
+                                                         (place (concatenate 'string into name))))
+                                     (place into) (list nil) (lambda (log) (setf logged log))))
+             (noting (function from &optional to &rest arguments)
+               (when (eq here sb-thread:*current-thread*)
+                 (push (cond ((not (stringp to)) :sync)
+                             ((search ".log" to) :log)
+                             ((search "/out/" to) (tuatara.io:native-file-name to)))
+                       done))
+               (apply function from (if to (cons to arguments) arguments))))
+        (sb-int:encapsulate 'tuatara.io::rename-checked 'noting #'noting)
+        (sb-int:encapsulate 'tuatara.io::sync-file-system 'noting #'noting)
+        (sb-int:encapsulate 'tuatara.io:flush-fd 'noting (lambda (function fd path)
+                                                           (when (search ".log" path) (push :log-flushed done))
+                                                           (funcall function fd path)))
+        (unwind-protect (copy "out/")
+          (sb-int:unencapsulate 'tuatara.io::rename-checked 'noting)
+          (sb-int:unencapsulate 'tuatara.io::sync-file-system 'noting)
+          (sb-int:unencapsulate 'tuatara.io:flush-fd 'noting))
+        (is equal '("a" "b" :sync :log-flushed :log) (remove nil (reverse done)))
+        (true logged)
+        (setf logged nil)
+        (with-functions-replaced ((tuatara.io::sync-file-system
+                                   (lambda (path) (tuatara.io::fail "put on the disk" path sb-posix:enospc))))
+          (true (search "whether all of it is on the disk is not known"
+                        (handler-case (progn (copy "bad/") "") (tuatara:refusal (e) (princ-to-string e))))))
+        (false logged)
+        (is equal '("a" "b") (directory-names (place "bad/")))))))
+
+(define-test (evidence log-leaves-out-copies-gone-since)
+  ;; the first copy is deleted while the second is made: the log names it as not copied and says why, the rest as copied;
+  ;; with an error after that, those never begun have that for their reason
+  (dolist (failing '(nil t))
+    (with-invented-places (place '() "ev/a" "ev/b" "ev/c" "out/")
+      (setf tuatara-user:*evidence-directories* (list (place "ev/")))
+      (when failing (sb-posix:chmod (place "ev/c") #o000))
+      (let ((logged nil))
+        (sb-int:encapsulate 'tuatara.defaults::evidence-place 'deleting
+                            (lambda (function path &rest arguments)
+                              (when (and (search "/ev/b" path) (probe-file (place "out/a")))
+                                (delete-file (place "out/a")))
+                              (apply function path arguments)))
+        (unwind-protect
+             (fail (evidence::copy-files (loop for name in '("a" "b" "c")
+                                               collect (cons (place (concatenate 'string "ev/" name))
+                                                             (place (concatenate 'string "out/" name))))
+                                         (place "out/") (list nil) (lambda (log) (setf logged log))))
+          (sb-int:unencapsulate 'tuatara.defaults::evidence-place 'deleting)
+          (sb-posix:chmod (place "ev/c") #o644))
+        (let* ((text (file-text logged)) (end (search "NOT copied" text)))
+          (true (search (format nil "From: ~a" (place "ev/b")) text :end2 end))
+          (false (search (place "ev/a") text :end2 end))
+          (true (search (format nil "NOT copied: ~d of 3~%Why: it is gone since it was copied~%  ~a~%"
+                                (if failing 2 1) (place "ev/a"))
+                        text))
+          (when failing
+            (true (search "ermission denied" text :start2 end))
+            (true (search (format nil "~%  ~a~%" (place "ev/c")) text :start2 end))))))))
+
+(define-test (evidence copy-opens-safely)
+  ;; by the command: the copy opens safely, its log as an ordinary file
+  (with-invented-places (place '() "ev/a.txt" "out/")
+    (setf tuatara-user:*evidence-directories* (list (place "ev/")))
+    (true (tuatara.frontend.fake:fake-frame-showing
+           (run-keys (list (format nil "C-x C-f C-a C-k ~a RET M-x e v i d e n c e - c o p y - o u t RET C-a C-k ~a RET"
+                                   (key-string (place "ev/a.txt")) (key-string (place "out/")))
+                           :wait)
+                     :width 700 :height 12)
+           "each copy's SHA-256 checked"))
+    (kill-buffers-visiting (place ""))
+    (let ((names (directory-names (place "out/"))))
+      (is = 2 (length names))
+      (dolist (name names)
+        (let ((buffer (tuatara.io:visit-file (place (concatenate 'string "out/" name)))))
+          (is eq (string= name "a.txt") (and (tuatara.io:safe-visit-p buffer) t) "~a" name)))
+      (kill-buffers-visiting (place "")))))
+
+(define-test (evidence other-machines-refused)
+  ;; a file on another machine is not looked for on the disk here, whatever is there or named as evidence
+  (with-invented-places (place '() "ev/a.txt" "out/")
+    (dolist (entries (list (list (place "ev/")) (list "/ssh:host:/cases/")))
+      (setf tuatara-user:*evidence-directories* entries)
+      (is string= (format nil "Nothing copied: /ssh:host:/cases/1/a is on another machine, and only files on this one ~
+                               are copied out")
+          (evidence::sources-refusal (list "/ssh:host:/cases/1/a"))))
+    (setf tuatara-user:*evidence-directories* (list (place "ev/")))
+    (true (search "is on another machine" (evidence::sources-refusal (list (place "ev/a.txt") "/ssh:host:/b"))))
+    ;; nor asked of the disk
+    (let ((asked '()))
+      (flet ((noting (function path &rest arguments) (push path asked) (apply function path arguments)))
+        (sb-int:encapsulate 'tuatara.defaults::link-in-evidence 'noting #'noting)
+        (sb-int:encapsulate 'tuatara.io:writing-refusal 'noting #'noting)
+        (unwind-protect
+             (progn
+               (evidence::sources-refusal (list "/ssh:host:/b"))
+               (run-keys (format nil "C-x C-f C-a C-k ~a RET M-x e v i d e n c e - c o p y - o u t RET ~
+                                      C-a C-k / s s h : h o s t : / w o r k / RET" (key-string (place "ev/a.txt")))
+                         :width 700 :height 12)
+               (kill-buffers-visiting (place "")))
+          (sb-int:unencapsulate 'tuatara.defaults::link-in-evidence 'noting)
+          (sb-int:unencapsulate 'tuatara.io:writing-refusal 'noting)))
+      (true asked)
+      (is equal '() (remove-if-not (lambda (path) (search "/ssh:" (princ-to-string path))) asked)))
+    (true (tuatara.frontend.fake:fake-frame-showing
+           (run-keys (format nil "C-x C-f C-a C-k ~a RET M-x e v i d e n c e - c o p y - o u t RET ~
+                                  C-a C-k / s s h : h o s t : / w o r k / RET" (key-string (place "ev/a.txt")))
+                     :width 700 :height 12)
+           "/ssh:host:/work/ is on another machine"))
+    (kill-buffers-visiting (place ""))))
+
 (define-test (evidence copied-out-by-the-file-opened)
   ;; a link led out of evidence between the check and the copy: nothing copied, nothing logged as evidence
   (with-invented-places (place '() "ev/a.txt" "work/other.txt" "out/" ("work/l.txt" "ev/a.txt"))
     (setf tuatara-user:*evidence-directories* (list (place "ev/")))
     (let ((logged nil))
-      (sb-int:encapsulate 'tuatara.defaults::copy-file-checked 'retarget
+      (sb-int:encapsulate 'tuatara.defaults::copy-files-untrusted 'retarget
                           (lambda (function &rest arguments)
                             (sb-posix:unlink (place "work/l.txt"))
                             (sb-posix:symlink (place "work/other.txt") (place "work/l.txt"))
@@ -90,7 +270,7 @@
       (unwind-protect (fail (evidence::copy-files (list (cons (place "work/l.txt") (place "out/l.txt"))) (place "out/")
                                                   (list nil) (lambda (log) (setf logged log)))
                             'tuatara:refusal)
-        (sb-int:unencapsulate 'tuatara.defaults::copy-file-checked 'retarget))
+        (sb-int:unencapsulate 'tuatara.defaults::copy-files-untrusted 'retarget))
       (false (probe-file (place "out/l.txt")))
       (false logged))))
 
@@ -573,6 +753,10 @@ UTF-8, which the removal of the invented places cannot read."
            (is equal '(nil t) (multiple-value-list (evidence::place-refusal :hashes (place "keep/") (place "drive/other/")))))
       (sb-posix:chmod (place "drive") #o700))))
 
+(defun names-in (directory)
+  "The names in DIRECTORY, in order."
+  (sort (mapcar #'first (tuatara:directory-entries directory)) #'string<))
+
 (define-test (evidence hashes-made-and-verified-by-their-commands)
   ;; each run shows its report and files it beside the evidence, read-only, never over an earlier one
   (with-invented-places (place '() "ev/a" "ev/sub/b" "work/" "plain")
@@ -630,10 +814,6 @@ ARGUMENTS bound to it and what it was given."
   `(progn
      (sb-int:encapsulate ',name 'each-call (lambda (,function &rest ,arguments) ,form))
      (unwind-protect (progn ,@body) (sb-int:unencapsulate ',name 'each-call))))
-
-(defun names-in (directory)
-  "The names in DIRECTORY, in order."
-  (sort (mapcar #'first (tuatara:directory-entries directory)) #'string<))
 
 (define-test (evidence hashes-of-nothing-and-of-empty-files)
   ;; no file at all, then one of no octets; the progress ends at the whole of what was to do
